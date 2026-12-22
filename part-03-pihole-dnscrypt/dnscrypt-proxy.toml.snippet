@@ -3,9 +3,9 @@
 # On the Pi: /mnt/storage/docker/dns/dnscrypt-proxy/config/dnscrypt-proxy.toml
 # Start from example-dnscrypt-proxy.toml (see README) and set these values.
 
-# this sets the listening port inside the container to 5053. It's not a
-# big deal, we won't expose this anyway
-listen_addresses = ['0.0.0.0:5053']
+# listen on the standard DNS port 53 inside the container. This doesn't
+# clash with Pi-hole, as we never publish this port to the host
+listen_addresses = ['0.0.0.0:53']
 
 # enable all IPv4 servers with most of the encryption, we disable IPv6
 # Use servers reachable over IPv4

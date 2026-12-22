@@ -42,7 +42,9 @@ The post's UPDATE 2 explains that the author later shut Synapse down on the Pi: 
 7. Restart the stack. Log in with Element (or any client) via **Continue with Keycloak**, then check federation at https://federationtester.matrix.org.
 
 ## Changes to earlier parts
-These come from the post's UPDATE, which moves Matrix's DNS to dnscrypt-proxy. Docker's `dns:` option takes only an IP, not a port, so dnscrypt-proxy must listen on 53.
+The post's UPDATE moves Matrix's DNS to dnscrypt-proxy (`dns: 172.30.1.4` in this compose file). Docker's `dns:` option takes only an IP, not a port, so dnscrypt-proxy must listen on 53. [Part 3](../part-03-pihole-dnscrypt/) already sets it up that way, so nothing below is needed if you followed the current version of it.
+
+**Only if your dnscrypt-proxy still listens on `5053`** (an earlier version of Part 3):
 
 **[Part 3](../part-03-pihole-dnscrypt/) `dnscrypt-proxy.toml`** (`/mnt/storage/docker/dns/dnscrypt-proxy/config/`): change the listen port from 5053 to 53:
 ```toml

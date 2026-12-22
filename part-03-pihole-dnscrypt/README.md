@@ -29,11 +29,12 @@ Network-wide ad blocking with Pi-hole, which forwards every query to dnscrypt-pr
    docker network create -d macvlan --subnet=192.168.22.0/24 --gateway=192.168.22.1 -o parent=eth0 priv_lan
    ```
 3. In `docker-compose.yml`, pick a Pi-hole LAN IP outside your router's DHCP range (the example uses `192.168.22.252`) and set your `TZ`.
-4. In Portainer, create a stack named `dns` with this compose file and deploy it (or run `docker compose up -d` from a directory holding the file). You can test dnscrypt-proxy with `dig @172.30.1.4 -p 5053 google.com +short`.
+4. In Portainer, create a stack named `dns` with this compose file and deploy it (or run `docker compose up -d` from a directory holding the file). You can test dnscrypt-proxy with `dig @172.30.1.4 google.com +short`.
 5. `WEBPASSWORD` is not picked up by current Pi-hole images. Set the admin password from the Pi-hole container's console (Portainer exec console, `pihole setpassword`), then log in at `http://192.168.22.252/admin`.
 6. In the Pi-hole UI, go to **Settings > All settings > dns.blocking.mode** and change it from `NULL` to `NXDOMAIN` (or `NODATA`). With `NULL`, blocked domains resolve to `0.0.0.0`, which the Pi treats as itself, so its own services end up connecting to your reverse proxy.
 7. Test from another machine with `dig @192.168.22.252 <domain>`, then set Pi-hole's LAN IP as the primary DNS server in your router's DHCP settings (the post uses Quad9 as secondary).
 
+Note: dnscrypt-proxy listens on port 53 inside the container, not a custom port. Docker's `dns:` option takes an IP only (always port 53). Most later containers point `dns:` at Pi-hole (`172.30.1.3`), but any container that uses dnscrypt-proxy directly (`dns: 172.30.1.4`) needs it on 53, as Synapse does in [Part 14](../part-14-matrix-synapse/). The port is never published to the host, so it doesn't clash with Pi-hole. An earlier version of the post used `5053`; Part 14 shows how to switch.
+
 ## Changed by later parts
-- [Part 14](../part-14-matrix-synapse/): dnscrypt-proxy moves to port 53 (`listen_addresses = ['0.0.0.0:53']`), and Pi-hole's upstream becomes `DNS1=172.30.1.4#53`, so other containers (Synapse) can use dnscrypt-proxy directly as their `dns:`.
 - [Part 17](../part-17-dns-anywhere-doh-dot/): the whole DNS stack is replaced by a newer compose file that adds dnsdist for DoH/DoT. **If you follow the series to the end, deploy Part 17's compose file instead of this one.** Both use the same container names, so run only one of them.

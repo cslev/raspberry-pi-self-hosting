@@ -26,7 +26,7 @@ services:
   # ── Pi-hole ────────────────────────────────────────────────────────────────
   # Network-wide ad blocker and DNS filter.
   # DNS1 points to dnscrypt-proxy so all upstream queries are encrypted
-  # (same as Part 3 — DNS1=172.30.1.4#5053).
+  # (same as Part 3 — DNS1=172.30.1.4#53).
   # New in this part: FTLCONF settings for reverse proxy compatibility,
   # EDNS Client Subnet as client ID, and loading of custom dnsmasq.d files.
   # The priv_lan macvlan network stays, for per-device monitoring on the LAN.
@@ -38,7 +38,7 @@ services:
     environment:
       TZ: "Asia/Singapore"
       WEBPASSWORD: "CHANGE_ME"              # ← strong password
-      DNS1: "172.30.1.4#5053"              # dnscrypt-proxy — encrypted upstream
+      DNS1: "172.30.1.4#53"                # dnscrypt-proxy — encrypted upstream
       DNS2: "no"                            # no fallback — all queries go encrypted
       DNSSEC: "true"
       DNSMASQ_LISTENING: "all"
