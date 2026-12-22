@@ -1,0 +1,45 @@
+# Part 14 — Matrix (Synapse homeserver.yaml additions)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-14/
+# On the Pi: /mnt/storage/docker/matrix/homeserver.yaml
+#
+# Merge these sections into the homeserver.yaml created by the `generate` step.
+# Do not replace the generated file: it also holds keys, database and log settings.
+
+# Check these two lines exist: server_name is the bare domain,
+# public_baseurl includes https://
+server_name: "<your-matrix-domain>"
+public_baseurl: "https://<your-matrix-domain>/"
+
+# Federation: duplicate the 8008 listener on 8448. TLS is off on both because
+# Cloudflare terminates TLS.
+listeners:
+  - port: 8008
+    tls: false
+    type: http
+    x_forwarded: true
+    resources:
+      - names: [client, federation]
+        compress: false
+  - port: 8448
+    tls: false
+    type: http
+    x_forwarded: true
+    bind_addresses: ['0.0.0.0']
+    resources:
+      - names: [client, federation]
+        compress: false
+
+# Keycloak SSO
+oidc_providers:
+  - idp_id: keycloak
+    idp_name: "Keycloak"
+    discover: true
+    issuer: "https://<your-keycloak-domain>/realms/<your-realm>"
+    client_id: "matrix"
+    client_secret: "YOUR_KEYCLOAK_CLIENT_SECRET"
+    scopes: ["openid", "profile", "email"]
+    user_mapping_provider:
+      config:
+        subject_claim: "sub"
+        localpart_template: "{{ user.preferred_username }}"
+        display_name_template: "{{ user.name }}"

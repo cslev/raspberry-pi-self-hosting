@@ -1,0 +1,5 @@
+# Part 20/C — Navidrome connection and share-link limit zones
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20c/
+# On the Pi: add inside the http {} block of the shared nginx.conf from Part 16, next to the other zones
+    limit_conn_zone $binary_remote_addr zone=navidrome_conn:10m;
+    limit_req_zone  $binary_remote_addr zone=navidrome_share:10m rate=5r/s;

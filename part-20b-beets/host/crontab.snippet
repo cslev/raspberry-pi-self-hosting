@@ -1,0 +1,6 @@
+# Part 20/B — optional unattended Beets import (host crontab)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20b/
+# On the Pi: the host's crontab (crontab -e)
+# Optional: the post recommends importing by hand instead. The author has not run
+# --quiet-fallback skip or --incremental-skip-later. Needs the inbox split into albums/ and singles/.
+*/15 * * * * docker exec beets sh -c 'beet import -q --quiet-fallback skip --incremental-skip-later /data/temp/inbox/albums; beet import -qs --quiet-fallback skip --incremental-skip-later /data/temp/inbox/singles'

@@ -1,0 +1,4 @@
+# Part 6 — Nextcloud (background jobs via system cron)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-6/
+# On the Pi: root's crontab (crontab -e as root). Exactly one cron.php line, none in the pi user's crontab.
+*/5 * * * * flock -n /run/nextcloud-cron.lock docker exec --user www-data nextcloud php -f /var/www/html/cron.php 2>&1 | logger -t nextcloud-cron

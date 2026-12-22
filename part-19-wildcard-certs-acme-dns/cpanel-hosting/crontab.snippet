@@ -1,0 +1,4 @@
+# Part 19 — acme.sh renewal on the cPanel shared hosting (bonus round)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-19/
+# Not on the Pi: add in cPanel > Cron Jobs, scheduled once daily. Replace USER.
+/home/USER/.acme.sh/acme.sh --cron --home /home/USER/.acme.sh > /dev/null

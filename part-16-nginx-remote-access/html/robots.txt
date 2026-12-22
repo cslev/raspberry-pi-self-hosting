@@ -1,0 +1,5 @@
+# Part 16 — robots.txt served on every subdomain
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/
+# On the Pi: /docker/nginx/html/robots.txt
+User-agent: *
+Disallow: /

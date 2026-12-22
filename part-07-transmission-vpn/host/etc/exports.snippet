@@ -1,0 +1,4 @@
+# Part 7 — NFS share of the download directory
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-7/
+# On the Pi: append to /etc/exports (adjust the subnet to your LAN)
+/mnt/storage/data 192.168.22.0/255.255.255.0(insecure,rw,sync,no_subtree_check,all_squash,anonuid=1000,anongid=1000)

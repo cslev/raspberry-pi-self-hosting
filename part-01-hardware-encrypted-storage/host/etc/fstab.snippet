@@ -1,0 +1,12 @@
+# Part 1 — Host storage (USB key + bind mounts off the SD card)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-1/
+# On the Pi: /etc/fstab (append these lines)
+
+# USB key holding the LUKS key file (get the PARTUUID from: blkid /dev/sda1)
+PARTUUID=8e9e1b33-01 /mnt/usbkey ext4 defaults,noatime 0 0
+
+# Bonus Round II: move write-heavy paths onto the encrypted SSD
+/mnt/storage/pi-home-cache  /home/pi/.cache  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0
+/mnt/storage/pi-var-log  /var/log  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0
+/mnt/storage/pi-apt-cache  /var/cache/apt  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0
+/mnt/storage/pi-apt-lists  /var/lib/apt    none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0

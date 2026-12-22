@@ -1,0 +1,24 @@
+# Part 20/A — MeTube (appendix: technically feasible, may have legal consequences)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20/
+services:
+  metube:
+    image: ghcr.io/alexta69/metube:latest
+    container_name: metube
+    restart: unless-stopped
+    environment:
+      - UID=1000
+      - GID=1000
+      - DOWNLOAD_DIR=/downloads
+      - STATE_DIR=/downloads/.metube
+      - TEMP_DIR=/downloads/.tmp
+      - OUTPUT_TEMPLATE=%(title)s.%(ext)s
+      - 'YTDL_OPTIONS={"format":"bestaudio/best","writethumbnail":true,"postprocessor_args":{"ffmpeg":["-metadata","genre=","-metadata","comment=","-metadata","synopsis=","-metadata","description=","-metadata","date="]},"postprocessors":[{"key":"FFmpegExtractAudio","preferredcodec":"best"},{"key":"FFmpegMetadata","add_metadata":true},{"key":"EmbedThumbnail"}]}'
+    volumes:
+      - /mnt/storage/music/temp/ytm:/downloads
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.51
+
+networks:
+  pi_docker_network:
+    external: true

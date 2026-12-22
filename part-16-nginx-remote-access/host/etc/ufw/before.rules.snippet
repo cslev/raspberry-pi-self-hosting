@@ -1,0 +1,28 @@
+# Part 16 — UFW blocklist + ping drop rules
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/
+# On the Pi: /etc/ufw/before.rules — merge into the existing file, do not replace it.
+#
+# (1) Scroll to the bottom and add these before the COMMIT line.
+#     The ipsets are created by the cslev/ipsets_to_block scripts.
+
+# Drop all packets from ipset "spamhaus_drop" and add specific LOG tag
+-A ufw-before-input -m set --match-set spamhaus_drop src -j LOG --log-prefix "UFW-SPAMHAUS-DROP: "
+-A ufw-before-input -m set --match-set spamhaus_drop src -j DROP
+
+# Drop all packets from ipset "sans_dshield" and add specific LOG tag
+-A ufw-before-input -m set --match-set sans_dshield src -j LOG --log-prefix "UFW-SANS-DROP: "
+-A ufw-before-input -m set --match-set sans_dshield src -j DROP
+
+# Drop all packets from ipset "blocklist_de" and add specific LOG tag
+-A ufw-before-input -m set --match-set blocklist_de src -j LOG --log-prefix "UFW-BLOCKLISTDE-DROP: "
+-A ufw-before-input -m set --match-set blocklist_de src -j DROP
+
+# (2) Find the existing ICMP echo-request ACCEPT line, comment it out,
+#     and add the LOG + DROP rules instead.
+
+# Comment out this line
+# -A ufw-before-input -p icmp --icmp-type echo-request -j ACCEPT
+
+# Drop all incoming ICMP echo request
+-A ufw-before-input -p icmp --icmp-type echo-request -j LOG --log-prefix "UFW-PING-DROP:"
+-A ufw-before-input -p icmp --icmp-type echo-request -j DROP

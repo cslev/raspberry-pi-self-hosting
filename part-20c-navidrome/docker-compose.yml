@@ -1,0 +1,27 @@
+# Part 20/C — Navidrome
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20c/
+services:
+  navidrome:
+    image: navidrome/navidrome:latest
+    container_name: navidrome
+    user: "1000:1000"
+    restart: unless-stopped
+    environment:
+      ND_MUSICFOLDER: /music
+      ND_ENABLEINSIGHTSCOLLECTOR: "false"
+      ND_SCANNER_SCHEDULE: "@every 24h"
+      # groups albums by artist and name, not by year; see "Singles that split into several albums"
+      ND_PID_ALBUM: "musicbrainz_albumid|albumartistid,album,albumversion"
+      ND_BACKUP_PATH: /data/backup
+      ND_BACKUP_SCHEDULE: "0 3 * * *"
+      ND_BACKUP_COUNT: "7"
+    volumes:
+      - /mnt/storage/music/library:/music:ro
+      - /mnt/storage/music/config/navidrome:/data
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.50
+
+networks:
+  pi_docker_network:
+    external: true

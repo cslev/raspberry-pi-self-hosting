@@ -1,0 +1,27 @@
+# Part 11 — Watchtower (nickfedor/watchtower fork), notifications to Gotify
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-11/
+services:
+  watchtower:
+    container_name: watchtower
+    hostname: watchtower
+    restart: unless-stopped
+    image: nickfedor/watchtower:latest
+    environment:
+      #### DEPRICATED
+      # - WATCHTOWER_NOTIFICATIONS=gotify
+      # - WATCHTOWER_NOTIFICATION_GOTIFY_URL=http://172.30.1.15
+      # - WATCHTOWER_NOTIFICATION_GOTIFY_TOKEN=[YOUR_GOTIFY_APP_TOKEN]
+      - WATCHTOWER_NOTIFICATION_URL=gotify://172.30.1.15/[YOUR_GOTIFY_APP_TOKEN]?disabletls=yes
+      - WATCHTOWER_SCHEDULE=0 0 4 * * *
+      - WATCHTOWER_CLEANUP=true
+    volumes:
+      - '/var/run/docker.sock:/var/run/docker.sock'
+      - '/etc/localtime:/etc/localtime:ro'
+      - '/etc/timezone:/etc/timezone:ro'
+    dns: 172.30.1.3
+    networks:
+      - pi_docker_network
+
+networks:
+  pi_docker_network:
+    external: true

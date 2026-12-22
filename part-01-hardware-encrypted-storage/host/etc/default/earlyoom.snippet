@@ -1,0 +1,5 @@
+# Part 1 — earlyoom
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-1/
+# On the Pi: /etc/default/earlyoom (replace the EARLYOOM_ARGS line)
+# No quote characters inside the regexes: the whole value is already double-quoted.
+EARLYOOM_ARGS="-m 5 -s 50 -r 3600 --prefer ^(apache2|php-fpm)$ --avoid ^(sshd|systemd|dockerd|containerd)$"

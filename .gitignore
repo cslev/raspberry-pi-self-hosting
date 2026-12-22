@@ -1,0 +1,23 @@
+# Real secrets never go in this repo — commit placeholders / *.example files only
+.env
+*.env
+!*.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.crt
+acme.json
+
+# Runtime data that may appear if a stack is started from a checkout
+data/
+db/
+*.sqlite
+*.sqlite3
+*.log
+
+# Editor / OS noise
+.DS_Store
+*.swp
+.vscode/
+.idea/

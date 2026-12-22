@@ -1,0 +1,4 @@
+# Part 20/A — MeTube rate-limit zone
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20/
+# On the Pi: add inside the http {} block of the shared nginx.conf from Part 16 (next to the 'mylimit' zone)
+limit_req_zone $binary_remote_addr zone=metube:10m rate=10r/s;

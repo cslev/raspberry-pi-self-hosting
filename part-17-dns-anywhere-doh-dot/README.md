@@ -1,0 +1,54 @@
+# Part 17 — DNS anywhere: DoH and DoT with dnsdist in front of Pi-hole
+
+![Your private DNS shouldn't stay at home when you leave.](hero.webp)
+
+> Blog post: [Part 17 — How I Run My Entire Digital Life on a Raspberry Pi: Your Privacy-Preserving DNS Leaves Home Too — DoH, DoT, and a Pi-hole You Can Actually Take With You](https://cslev.vip/blog/raspberry-pi-self-hosting-part-17/)
+
+## What this sets up
+Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over encrypted DNS, without opening port 53. NGINX (from Part 16) terminates TLS with the wildcard cert: DoH on `https://dns.yourdomain.com/dns-query` (port 443) and DoT on port 853 via the `stream` module. Both are passed to a new `dnsdist` container, which forwards to Pi-hole and attaches the real client IP as a `/32` EDNS Client Subnet so Pi-hole logs each remote client individually; Pi-hole then strips ECS (and MAC) before queries go upstream.
+
+## Files
+| File | Goes to (on the Pi) | Notes |
+|------|---------------------|-------|
+| [docker-compose.yml](docker-compose.yml) | `dns` stack in Portainer | Full stack: dnscrypt-proxy, Pi-hole, dnsdist (`172.30.1.5`) |
+| [dnsdist/dnsdist.conf](dnsdist/dnsdist.conf) | `/mnt/storage/docker/dns/dnsdist/dnsdist.conf` | DoH on `:8053` (h2o), plain DNS on `:5300`, ECS `/32` |
+| [pihole/dnsmasq/99-strip-ecs.conf](pihole/dnsmasq/99-strip-ecs.conf) | `/mnt/storage/docker/dns/pihole/dnsmasq/99-strip-ecs.conf` | `strip-subnet`, `strip-mac` |
+| [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.com`) and DoH (`dns.yourdomain.com`) |
+| [nginx/stream.d/dot.conf](nginx/stream.d/dot.conf) | `/docker/nginx/config/nginx/stream.d/dot.conf` | DoT listener on 853 -> `172.30.1.5:5300` |
+
+## Prerequisites
+- [Part 3](../part-03-pihole-dnscrypt/): the `dns` stack, `dnscrypt-proxy` config, and the external `priv_lan` macvlan network (Pi-hole keeps `192.168.22.252` on the LAN).
+- [Part 16](../part-16-nginx-remote-access/): the NGINX container, `ssl.conf`/`proxy.conf`, the wildcard Let's Encrypt cert, UFW, and Namecheap DNS.
+- [Part 2](../part-02-docker-portainer/): the external `pi_docker_network`.
+
+## Configure
+1. Replace `yourdomain.com` in all files and `CHANGE_ME` (Pi-hole password) in the compose file. In `dot.conf`, the cert path must match the Let's Encrypt directory mounted in the Part 16 compose.
+2. Copy `dnsdist.conf` and `99-strip-ecs.conf` to the paths above.
+3. Apply the NGINX changes listed under "Changes to earlier parts" below, copy `pihole.conf` into `conf.d/` and `dot.conf` into a new `stream.d/` directory, then recreate the NGINX container (`cd /docker/nginx && sudo docker compose up -d`).
+4. Open DoT in the firewall: `sudo ufw allow 853/tcp comment "DNS over TLS"`. If you are behind a router, also forward TCP 853 to the Pi (same as the Part 16 rules; not spelled out in the post).
+5. Add Namecheap `CNAME` records for `pihole` and `dns`, like in Part 16.
+6. Update and redeploy the `dns` stack in Portainer with this `docker-compose.yml`.
+7. Test (commands in the post): `dig @172.30.1.3` (internal), `curl --http1.1` against `http://172.30.1.5:8053/dns-query` (dnsdist directly), `dig +https=/dns-query @dns.yourdomain.com` (DoH), `dig +tls @dns.yourdomain.com` (DoT), `openssl s_client -connect dns.yourdomain.com:853`. With ECS working, `docker exec pihole tail /var/log/pihole/FTL.log | grep -i ecs` shows `CLIENT SUBNET: x.x.x.x/32 - OK`.
+8. Clients: browsers use `https://dns.yourdomain.com/dns-query` as a custom secure DNS provider; Android Private DNS uses just `dns.yourdomain.com` (DoT). For captive portals on Android, use RethinkDNS and bypass `captive.apple.com`, `connectivitycheck.gstatic.com`, `connectivitycheck.android.com`, `detectportal.firefox.com`, `www.msftconnecttest.com`, `nmcheck.gnome.org`.
+
+### Variant: still on Cloudflare Tunnel (Part 4)
+The post's appendix keeps the same `dnsdist.conf` and only adjusts the DoH listener (cloudflared also speaks HTTP/1.1 to its origin):
+
+```lua
+addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
+    reusePort               = true,
+    library                 = "h2o",
+    exactPathMatching       = true,
+    trustForwardedForHeader = true,
+    customResponseHeaders   = {
+        ["Server"] = "dnsdist",
+    },
+})
+```
+
+## Changes to earlier parts
+**[Part 3](../part-03-pihole-dnscrypt/) `docker-compose.yml`** is replaced by the one in this directory. Differences for Pi-hole: environment adds `DNSSEC`, `VIRTUAL_HOST`, `FTLCONF_webserver_domain`, `FTLCONF_webserver_port: "80"`, `HOSTNAME`, `FTLCONF_dns_EDNS0ECS: "true"`, `FTLCONF_misc_etc_dnsmasq_d: "true"`; `cap_add` is `NET_ADMIN` + `SYS_NICE`; container `dns:` is `9.9.9.9`/`1.1.1.1` (not itself); the `/etc/localtime` mount is dropped. A new `dnsdist` service is added. dnscrypt-proxy is unchanged.
+
+**[Part 16](../part-16-nginx-remote-access/)**: already merged there, each line marked `# Part 17`:
+- `config/nginx/nginx.conf`: the `doh_limit` zone inside `http {}` and the `stream { ... }` block for DoT.
+- `docker-compose.yml`: port `853:853`, plus the `stream.d/` mount. The post doesn't show the mount, but without it the `include` matches nothing and port 853 stays closed. Copy [`nginx/stream.d/dot.conf`](nginx/stream.d/dot.conf) into `/docker/nginx/config/nginx/stream.d/`.

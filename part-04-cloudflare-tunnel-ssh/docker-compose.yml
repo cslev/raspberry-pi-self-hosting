@@ -1,0 +1,22 @@
+# Part 4 — Cloudflare Tunnel (Portainer stack "cloudflared")
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-4/
+# CLOUDFLARE_TUNNEL_TOKEN is set as a stack environment variable in Portainer
+# (or in a .env file next to this compose file).
+services:
+  cloudflared:
+    container_name: cloudflared
+    hostname: cloudflared
+    restart: unless-stopped
+    image: cloudflare/cloudflared:latest
+    #protocol is by default QUIC but ISP might block it so revert to HTTP2/TCP if needed
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN} #--protocol http2
+    dns:
+      - 172.30.1.3 #our pi-hole's IP
+      - 9.9.9.9
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.254
+
+networks:
+  pi_docker_network:
+    external: true

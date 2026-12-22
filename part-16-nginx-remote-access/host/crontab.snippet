@@ -1,0 +1,8 @@
+# Part 16 — daily blocklist refresh (root crontab: sudo crontab -e)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/
+# Adjust the path to wherever you cloned cslev/ipsets_to_block.
+
+# Run blocklist scripts daily at 3:00 AM
+0 3 * * * /docker/ipsets_to_block/update_spamhaus_drop.sh >/dev/null 2>&1
+0 3 * * * /docker/ipsets_to_block/update_sans_dshield.sh >/dev/null 2>&1
+0 3 * * * /docker/ipsets_to_block/update_blocklist_de.sh >/dev/null 2>&1

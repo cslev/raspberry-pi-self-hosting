@@ -1,0 +1,12 @@
+# Part 5 — Vaultwarden rate-limit zones
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-5/
+# Add inside the http { } block of the Part 16 nginx.conf (/etc/nginx/nginx.conf in the NGINX container)
+
+    # Vaultwarden — web vault and browser extensions fire many parallel
+    # API/asset requests on unlock and sync.
+    limit_req_zone $binary_remote_addr zone=vaultwarden:10m rate=20r/s;
+
+    # Vaultwarden favicon proxy — the extension requests one /icons/ URL per
+    # vault entry, all at once, every time the vault is unlocked. These are
+    # unauthenticated static images, so they need a much wider allowance.
+    limit_req_zone $binary_remote_addr zone=vaultwarden_icons:10m rate=100r/s;

@@ -1,0 +1,53 @@
+# Part 3 — Pi-hole + dnscrypt-proxy (Portainer stack "dns")
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-3/
+services:
+  dnscrypt-proxy:
+    container_name: dnscrypt-proxy
+    hostname: dnscrypt-proxy
+    restart: unless-stopped
+    image: klutchell/dnscrypt-proxy
+    dns: 9.9.9.9
+    volumes:
+      - '/etc/localtime:/etc/localtime:ro'
+      - '/etc/timezone:/etc/timezone:ro'
+      - '/mnt/storage/docker/dns/dnscrypt-proxy/config:/config:rw'
+      - '/mnt/storage/docker/dns/dnscrypt-proxy/log:/log:rw'
+    environment:
+      - "TZ=Asia/Singapore"
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.4
+
+  pihole:
+    container_name: pihole
+    restart: unless-stopped
+    image: pihole/pihole:latest
+    hostname: pihole
+    environment:
+      - "TZ=Asia/Singapore"
+      - "DNS1=172.30.1.4#5053"
+      - "DNS2=no"
+      - "WEBPASSWORD=admin"
+      - "DNSMASQ_LISTENING=all"  # Add this to allow queries from the macvlan
+    volumes:
+      - '/etc/localtime:/etc/localtime:ro'
+      - '/mnt/storage/docker/dns/pihole/config:/etc/pihole/'
+      - '/mnt/storage/docker/dns/pihole/dnsmasq:/etc/dnsmasq.d/'
+    cap_add:
+      - CAP_SYS_NICE
+      - CAP_SYS_TIME
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.3
+      priv_lan:
+        ipv4_address: 192.168.22.252
+    depends_on:
+      - dnscrypt-proxy
+
+networks:
+  pi_docker_network:
+    external: true
+
+  priv_lan:
+    external:
+      name: priv_lan

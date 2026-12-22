@@ -1,0 +1,48 @@
+# Part 3 — dnscrypt-proxy (lines to change in the upstream example config)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-3/
+# On the Pi: /mnt/storage/docker/dns/dnscrypt-proxy/config/dnscrypt-proxy.toml
+# Start from example-dnscrypt-proxy.toml (see README) and set these values.
+
+# this sets the listening port inside the container to 5053. It's not a
+# big deal, we won't expose this anyway
+listen_addresses = ['0.0.0.0:5053']
+
+# enable all IPv4 servers with most of the encryption, we disable IPv6
+# Use servers reachable over IPv4
+ipv4_servers = true
+# Use servers reachable over IPv6 -- Do not enable if you don't have IPv6 connectivity
+ipv6_servers = false
+# Use servers implementing the DNSCrypt protocol
+dnscrypt_servers = true
+# Use servers implementing the DNS-over-HTTPS protocol
+doh_servers = true
+# Server must support DNS security extensions (DNSSEC)
+require_dnssec = true
+# disable TCP only and allow to use DoH3 servers if available
+force_tcp = false
+http3 = true
+
+# This is the most important part. From the comments in the file you can
+# see that this strategy checks all available resolvers (set by another 
+# config param later) and choose to use the best 2 ones (by default); best 
+# in terms of latency. 
+# Here, I would sacrifice some latency by using the 5 best ones instead of
+# the two default ones. It will also demonstrate better the carousel feature 
+# lb_strategy = 'p2'
+lb_strategy = 'p5'
+
+# here as a bootstrap, we also set up quad9 (feel free to add more, like cloudflare too)
+bootstrap_resolvers = ['9.9.9.9:53', '8.8.8.8:53']
+# same for netprobe
+netprobe_address = '9.9.9.9:53'
+
+log_level = 2
+log_file = 'dnscrypt-proxy.log'
+log_file_latest = true
+
+# As of May 2025, the following are not (yet) supported by the containerized
+# dnscrypt-proxy, so comment them out:
+# http3_probe=false
+
+# go down to the bottom where the [monitoring ui] part is and 
+# comment the whole section

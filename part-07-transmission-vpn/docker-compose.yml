@@ -1,0 +1,45 @@
+# Part 7 — Transmission behind OpenVPN (haugene/transmission-openvpn)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-7/
+services:
+   torrent:
+     container_name: torrent
+     hostname: torrent
+     restart: unless-stopped
+     image: haugene/transmission-openvpn:latest
+     volumes:
+       - '/etc/localtime:/etc/localtime:ro'
+       - '/mnt/storage/docker/torrent/:/etc/openvpn/custom/'
+       - '/mnt/storage/data:/data'
+     environment:
+       - VPN_TYPE=openvpn
+       - OPENVPN_PROVIDER=custom
+       - OPENVPN_CONFIG=keepsolid_openvpn_config/fr_openvpn
+       - OPENVPN_USERNAME=$VPN_USERNAME
+       - OPENVPN_PASSWORD=$VPN_PASSWORD
+       - PUID=1000
+       - PGID=1000
+       - LOCAL_NETWORK=192.168.22.0/24
+       - TRANSMISSION_DOWNLOAD_DIR=/data/
+       - TRANSMISSION_RPC_AUTHENTICATION_REQUIRED=true
+       - TRANSMISSION_RPC_USERNAME=$USERNAME
+       - TRANSMISSION_RPC_PASSWORD=$PASSWORD
+       - TRANSMISSION_DOWNLOAD_QUEUE_SIZE=2
+       - TRANSMISSION_INCOMPLETE_DIR_ENABLED=false
+       - TRANSMISSION_SPEED_LIMIT_UP_ENABLED=true
+       - TRANSMISSION_WATCH_DIR_ENABLED=false
+     logging:
+        driver: json-file
+        options:
+          max-size: 10m
+     #since 12/2024 we need to add tun device specifically
+     devices:
+       - /dev/net/tun
+     cap_add:
+       - NET_ADMIN
+     networks:
+       pi_docker_network:
+         ipv4_address: 172.30.1.9
+
+networks:
+  pi_docker_network:
+    external: true

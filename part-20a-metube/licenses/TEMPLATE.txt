@@ -1,0 +1,9 @@
+# Part 20/A — license paper trail, one short text file per release
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20/
+# On the Pi: /mnt/storage/music/licenses/
+artist:        <artist>
+release:       <title>
+source url:    <page you downloaded from>
+downloaded:    <date>
+license:       <CC BY-NC-ND 4.0 / free download by artist / purchased>
+notes:         <anything the page said about reuse>

@@ -1,0 +1,44 @@
+# Part 20/B — Beets configuration
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20b/
+# On the Pi: /mnt/storage/music/config/beets/config.yaml
+directory: /data/library/beets
+library: /config/musiclibrary.db
+
+plugins: musicbrainz chroma fromfilename fetchart embedart scrub duplicates edit lastgenre replaygain ftintitle badfiles missing info web
+
+paths:
+  default: $albumartist/$album%aunique{}/$track $title
+  singleton: $artist/Singles/$title
+  comp: Various Artists/$album%aunique{}/$track $title
+
+import:
+  copy: yes
+  move: no
+  write: yes
+  incremental: yes
+  log: /config/import.log
+  quiet_fallback: asis
+
+match:
+  strong_rec_thresh: 0.04
+  max_rec:
+    missing_tracks: medium
+
+fetchart:
+  auto: yes
+  maxwidth: 1200
+embedart:
+  auto: yes
+  remove_art_file: yes
+
+lastgenre:
+  auto: yes
+  source: album
+  force: no
+
+replaygain:
+  backend: ffmpeg
+
+edit:
+  itemfields: track title artist album genres year
+  albumfields: album albumartist

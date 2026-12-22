@@ -1,0 +1,26 @@
+# Part 14 — Matrix (Synapse homeserver)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-14/
+# On the Pi: deployed as a Portainer stack `matrix`; data in /mnt/storage/docker/matrix
+services:
+  synapse:
+    image: matrixdotorg/synapse:latest
+    container_name: synapse
+    restart: always
+#    ports:
+#      - "8008:8008"   # Client-server API (HTTP)
+#      - "8448:8448"   # Federation (HTTPS)
+    volumes:
+      - /mnt/storage/docker/matrix:/data
+    environment:
+      - SYNAPSE_SERVER_NAME=<your-matrix-domain>
+      - SYNAPSE_REPORT_STATS=yes
+    # UPDATE in the post: use dnscrypt-proxy (172.30.1.4) instead of Pi-hole
+    # (172.30.1.3), so Matrix's flood of DNS queries doesn't hit Pi-hole's rate limit.
+    dns: 172.30.1.4
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.23
+
+networks:
+  pi_docker_network:
+    external: true

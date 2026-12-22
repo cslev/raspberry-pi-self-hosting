@@ -1,0 +1,72 @@
+# Part 16 — NGINX reverse proxy, DDNS, Let's Encrypt wildcard cert, UFW blocklists and mTLS
+
+![No tunnel, no middleman. Just my own front door.](hero.webp)
+
+> Blog post: [Part 16 — How I Run My Entire Digital Life on a Raspberry Pi: True Remote Access Freedom via Battle-Tested NGINX and No External Gatekeepers](https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/)
+
+## What this sets up
+Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router port forwarding, `ddclient` keeping a Namecheap DDNS record pointed at your public IP, a Let's Encrypt wildcard certificate obtained via the DNS challenge, and an NGINX container acting as the TLS-terminating reverse proxy (hardened TLS settings, security headers, rate limiting). The host is hardened with UFW plus community IP blocklists (ipset), and a self-signed CA adds mutual TLS (client certificates) per service.
+
+## Files
+| File | Goes to (on the Pi) | Notes |
+|------|---------------------|-------|
+| [docker-compose.yml](docker-compose.yml) | `/docker/nginx/docker-compose.yml` | Run over SSH, not via Portainer |
+| [config/nginx/nginx.conf](config/nginx/nginx.conf) | `/docker/nginx/config/nginx/nginx.conf` | Main config, `mylimit` rate-limit zone, WebSocket `map` |
+| [config/nginx/ssl.conf](config/nginx/ssl.conf) | `/docker/nginx/config/nginx/ssl.conf` | Shared TLS settings and headers; mTLS CA lines enabled (final state) |
+| [config/nginx/proxy.conf](config/nginx/proxy.conf) | `/docker/nginx/config/nginx/proxy.conf` | Shared proxy headers/timeouts |
+| [config/nginx/conf.d/portainer.conf](config/nginx/conf.d/portainer.conf) | `/docker/nginx/config/nginx/conf.d/portainer.conf` | Example subdomain, with `ssl_verify_client on` (final state) |
+| [config/nginx/conf.d/keycloak.conf](config/nginx/conf.d/keycloak.conf) | `/docker/nginx/config/nginx/conf.d/keycloak.conf` | Keycloak block from "Extra configs for other services" |
+| [html/robots.txt](html/robots.txt) | `/docker/nginx/html/robots.txt` | Disallow all crawlers |
+| [host/etc/ddclient.conf](host/etc/ddclient.conf) | `/etc/ddclient.conf` | Namecheap DDNS client |
+| [host/etc/ufw/before.rules.snippet](host/etc/ufw/before.rules.snippet) | merge into `/etc/ufw/before.rules` | ipset DROP rules and ping drop |
+| [host/etc/systemd/system/restore-ipset.service](host/etc/systemd/system/restore-ipset.service) | `/etc/systemd/system/restore-ipset.service` | Restores ipsets before UFW at boot |
+| [host/crontab.snippet](host/crontab.snippet) | root crontab (`sudo crontab -e`) | Daily blocklist refresh |
+
+`ssl-dhparams.pem` and the mTLS certificates in `/docker/nginx/certs/` are generated on the Pi (see below) and are not part of this repo.
+
+## Prerequisites
+- [Part 2](../part-02-docker-portainer/): Docker and the external `pi_docker_network` (NGINX gets `172.30.1.251`; Portainer is at `172.30.1.250:9000`).
+- [Part 3](../part-03-pihole-dnscrypt/): Pi-hole at `172.30.1.3`, used as the container's DNS.
+- A domain at Namecheap, and a router where you can set port forwarding (DNAT).
+- [Part 12](../part-12-keycloak/) only if you use the Keycloak block.
+
+## Configure
+1. Router: forward SSH (custom external port, e.g. `5544` -> `22`), `80` -> `80` and `443` -> `443` to the Pi's LAN IP.
+2. Namecheap, Advanced DNS: enable Dynamic DNS and copy the DDNS password; create an `A + Dynamic DNS` record for a subdomain such as `server` (any IP, e.g. `127.0.0.1`).
+3. `sudo apt-get install ddclient`, copy `host/etc/ddclient.conf` to `/etc/ddclient.conf`, replace `YOUR-DOMAIN.TLD` and `YOUR_TOKEN`, then `sudo systemctl restart ddclient && sudo systemctl enable ddclient`.
+4. `sudo apt install certbot`, then request the wildcard cert with the DNS challenge (`sudo certbot certonly --manual --preferred-challenges dns --email YOUR_EMAIL_ADDRESS -d your_domain.tld -d *.your_domain.tld`). Add the TXT record at Namecheap and confirm with `dig @1.1.1.1 _acme-challenge.your_domain.tld` before pressing Enter. Certs land in `/etc/letsencrypt/live/<domain>/`.
+5. Create `/docker/nginx/{log,config/nginx/conf.d,html,certs}` and copy the files from this directory into place. Replace `YOUR_DOMAIN.TLD` / `YOUR_DOMAIN.tld` / `<your_keycloak_domain>` everywhere.
+6. Generate DH params: `cd /docker/nginx/config/nginx && sudo openssl dhparam -out ssl-dhparams.pem 2048`.
+7. Generate the mTLS certs in `/docker/nginx/certs/` (step 8), or, if you skip mTLS, comment out the `ssl_trusted_certificate` / `ssl_client_certificate` lines in `ssl.conf` and `ssl_verify_client on;` in the `conf.d/*.conf` files.
+8. mTLS with `openssl` (see the post for full commands): self-signed CA `ca.key`/`ca.crt` (`CN=my-ca`, 1096 days); server key/CSR (`CN=my-pi`) signed by the CA; a client key/CSR (`CN=my-pi-client`) signed by the CA; export `client.p12` (`openssl pkcs12 -export -out client.p12 -inkey client.key -in client.crt -certfile ca.crt`) and import it into your browser/phone. `chmod 600` the keys.
+9. `cd /docker/nginx && sudo docker compose up -d`.
+10. For each service, add a `CNAME` at Namecheap (e.g. `portainer` -> `server.your-domain.tld`) and a matching `conf.d/<service>.conf` modelled on `portainer.conf`.
+11. Firewall: `sudo apt install ufw ipset`, enable UFW, clone [cslev/ipsets_to_block](https://github.com/cslev/ipsets_to_block) and run `update_spamhaus_drop.sh`, `update_sans_dshield.sh`, `update_blocklist_de.sh` once. Merge `host/etc/ufw/before.rules.snippet` into `/etc/ufw/before.rules`, then `sudo ufw reload`.
+12. Default policy and open ports: `ufw default deny incoming`, `ufw default allow outgoing`, allow your SSH port, `80/tcp`, `443/tcp`, `from 127.0.0.1 to any port 6000:6010 proto tcp` (X11 over SSH), `in on lo` and `out on lo`.
+13. Add `host/crontab.snippet` to root's crontab (adjust the script path).
+14. Make the ipsets survive reboots: `sudo ipset save -file /etc/ufw/rules.v4.ipsets`, install `restore-ipset.service`, `sudo systemctl enable restore-ipset.service`.
+
+## Changes to earlier parts
+- [Part 4](../part-04-cloudflare-tunnel-ssh/): the Cloudflare Tunnel is no longer needed for remote access; the domain's DNS goes back to Namecheap.
+- [Part 12](../part-12-keycloak/): to get the Keycloak admin console loading behind NGINX, the post runs Keycloak (still `quay.io/keycloak/keycloak:26.0.7`, `command: start`, H2 volume mounted, `172.30.1.30`) with this `environment:` block. Note it differs from the "NGINX-based access" env set in Part 12 itself (no `https://` in `KC_HOSTNAME`, no `KC_HOSTNAME_ADMIN`/`KC_HEALTH_ENABLED`/`KC_HTTP_ENABLED`):
+
+```yaml
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: keycloak_admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak_secret
+      KC_PROXY: edge
+      KC_PROXY_ADDRESS_FORWARDING: true
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: <your_keycloak_domain>
+      KC_HOSTNAME_STRICT: true
+      KC_HOSTNAME_STRICT_HTTPS: true
+      KC_HTTP_RELATIVE_PATH: /
+```
+
+## Changed by later parts
+Already merged into the files here, each marked with a `# Part N` comment:
+- `config/nginx/nginx.conf`: rate-limit zones needed by the vhosts of [Part 5](../part-05-vaultwarden/), [Part 13](../part-13-outline/), [Part 17](../part-17-dns-anywhere-doh-dot/), [Part 20/A](../part-20a-metube/) and [Part 20/C](../part-20c-navidrome/), plus Part 17's `stream {}` block for DNS-over-TLS. A vhost that refers to a missing zone stops nginx from starting, so keep the zones for services you run.
+- `docker-compose.yml`: Part 17's port `853` and `stream.d/` mount. Part 19's acme.sh certificate mount is included as a commented-out alternative to the two Let's Encrypt lines.
+- `config/nginx/ssl.conf`: Part 19's acme.sh certificate paths, commented out.
+
+Vhost files for the other services live in their own part's `nginx/conf.d/`. Copy the ones you need into `/docker/nginx/config/nginx/conf.d/`.

@@ -1,0 +1,90 @@
+# Part 17 — dns stack: DNSCrypt-Proxy + Pi-hole + dnsdist (DoH/DoT frontend)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-17/
+# On the Pi: deployed as the `dns` stack in Portainer (replaces the Part 3 stack)
+services:
+
+  # ── DNSCrypt-Proxy ──────────────────────────────────────────────────────────
+  # Encrypts all outbound DNS queries from Pi-hole to upstream resolvers.
+  # Carried over from Part 3 — nothing changes here.
+  dnscrypt-proxy:
+    container_name: dnscrypt-proxy
+    hostname: dnscrypt-proxy
+    restart: unless-stopped
+    image: klutchell/dnscrypt-proxy
+    dns: 9.9.9.9
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+      - /mnt/storage/docker/dns/dnscrypt-proxy/config:/config:rw
+      - /mnt/storage/docker/dns/dnscrypt-proxy/log:/log:rw
+    environment:
+      TZ: "Asia/Singapore"
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.4
+
+  # ── Pi-hole ────────────────────────────────────────────────────────────────
+  # Network-wide ad blocker and DNS filter.
+  # DNS1 points to dnscrypt-proxy so all upstream queries are encrypted
+  # (same as Part 3 — DNS1=172.30.1.4#5053).
+  # New in this part: FTLCONF settings for reverse proxy compatibility,
+  # EDNS Client Subnet as client ID, and loading of custom dnsmasq.d files.
+  # The priv_lan macvlan network stays, for per-device monitoring on the LAN.
+  pihole:
+    image: pihole/pihole:latest
+    container_name: pihole
+    hostname: pihole
+    restart: unless-stopped
+    environment:
+      TZ: "Asia/Singapore"
+      WEBPASSWORD: "CHANGE_ME"              # ← strong password
+      DNS1: "172.30.1.4#5053"              # dnscrypt-proxy — encrypted upstream
+      DNS2: "no"                            # no fallback — all queries go encrypted
+      DNSSEC: "true"
+      DNSMASQ_LISTENING: "all"
+      VIRTUAL_HOST: "pihole.yourdomain.com"
+      FTLCONF_webserver_domain: "pihole.yourdomain.com"
+      FTLCONF_webserver_port: "80"          # plain HTTP — nginx handles TLS
+      HOSTNAME: "pihole"
+      FTLCONF_dns_EDNS0ECS: "true"          # use /32 ECS from dnsdist as the client ID
+      FTLCONF_misc_etc_dnsmasq_d: "true"    # load dnsmasq.d/99-strip-ecs.conf
+    volumes:
+      - /mnt/storage/docker/dns/pihole/config:/etc/pihole
+      - /mnt/storage/docker/dns/pihole/dnsmasq:/etc/dnsmasq.d
+    cap_add:
+      - NET_ADMIN
+      - SYS_NICE
+    dns:
+      - 9.9.9.9    # external resolver for container-level DNS (blocklist downloads etc.)
+      - 1.1.1.1
+    depends_on:
+      - dnscrypt-proxy
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.3
+      priv_lan:
+        ipv4_address: 192.168.22.252  # LAN presence — keeps per-device monitoring for home clients
+
+  # ── dnsdist ────────────────────────────────────────────────────────────────
+  # DoH/DoT frontend — new in this part.
+  # Accepts plain HTTP DoH on :8053 (nginx proxies HTTPS to it).
+  # Accepts plain DNS on :5300 (nginx stream proxies DoT/TLS to it).
+  # Forwards all queries to Pi-hole on 172.30.1.3:53.
+  dnsdist:
+    image: powerdns/dnsdist-19:latest
+    container_name: dnsdist
+    restart: unless-stopped
+    volumes:
+      - /mnt/storage/docker/dns/dnsdist/dnsdist.conf:/etc/dnsdist/dnsdist.conf:ro
+    depends_on:
+      - pihole
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.5
+
+networks:
+  pi_docker_network:
+    external: true
+  priv_lan:
+    external:
+      name: priv_lan

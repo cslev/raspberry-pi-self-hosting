@@ -1,0 +1,4 @@
+# Part 1 — LUKS auto-decryption with the USB key
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-1/
+# On the Pi: /etc/crypttab (append this line; UUID from: cryptsetup luksDump /dev/nvme0n1 | grep UUID)
+crypt_2TB  UUID=9ab9ea30-3f3b-4fca-aeed-f03bf255b0b3   /mnt/usbkey/key luks

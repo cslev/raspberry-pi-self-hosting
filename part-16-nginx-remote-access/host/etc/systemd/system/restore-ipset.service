@@ -1,0 +1,16 @@
+# Part 16 — restore ipsets before UFW starts at boot
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/
+# On the Pi: /etc/systemd/system/restore-ipset.service
+[Unit]
+Description=Restore IPsets for Firewall
+Before=ufw.service
+After=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/sbin/ipset restore -exist --file /etc/ufw/rules.v4.ipsets
+ExecStop=/sbin/ipset save -file /etc/ufw/rules.v4.ipsets
+
+[Install]
+WantedBy=multi-user.target

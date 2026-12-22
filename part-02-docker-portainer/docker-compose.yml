@@ -1,0 +1,23 @@
+# Part 2 — Portainer
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-2/
+services:
+  portainer:
+    container_name: portainer
+    restart: always
+    image: cr.portainer.io/portainer/portainer-ce:latest
+    hostname: portainer
+
+    volumes:
+      - "/etc/localtime:/etc/localtime:ro"
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "/mnt/storage/docker/portainer/portainer_data:/data"
+    ports:
+      - "8000:8000"
+      - "9000:9000"
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.250
+
+networks:
+  pi_docker_network:
+    external: true

@@ -1,0 +1,9 @@
+# Part 8 — Home Assistant kiosk (Xfce autostart entry)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-8/
+# On the Pi: /home/pi/.config/autostart/autostart.desktop
+[Desktop Entry]
+RequiresMountsFor=/mnt/storage
+Type=Application
+Name=My autostart script
+Exec=/home/pi/autostart.sh
+X-GNOME-Autostart-enabled=true

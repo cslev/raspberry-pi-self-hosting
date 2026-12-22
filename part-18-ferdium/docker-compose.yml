@@ -1,0 +1,70 @@
+# Part 18 — Ferdium server
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-18/
+services:
+  ferdium-server:
+    image: ferdium/ferdium-server:latest
+    container_name: ferdium-server
+    hostname: ferdium-server
+    restart: unless-stopped
+    environment:
+      # --- app ---------------------------------------------------------------
+      NODE_ENV: production
+      # APP_URL is what the server reports to clients as its public URL.
+      # If you're behind an nginx reverse proxy (and you should be), set this
+      # to the public HTTPS URL, NOT the container's internal address.
+      APP_URL: "https://ferdium.yourdomain.com"
+
+      # --- database ----------------------------------------------------------
+      # SQLite is the right default for a personal/family instance.
+      # WAL mode is the upstream default for the SQLite driver - good concurrency
+      # and the right tradeoff for a single-writer workload like this one.
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ferdium
+      DATA_DIR: /data
+      DB_SQLITE_JOURNAL_MODE: WAL
+      DB_SQLITE_SYNCHRONOUS: FULL
+      DB_BUSY_TIMEOUT: 5000
+
+      # --- mail (for password reset) -----------------------------------------
+      # Leave SMTP unconfigured if you don't need password reset emails.
+      # For a single-user / family instance, you can manage that out-of-band
+      # and skip exposing yet another credential.
+      MAIL_CONNECTION: smtp
+      SMTP_HOST: "smtp.yourmailprovider.com"
+      SMTP_PORT: 587
+      MAIL_SSL: "true"
+      MAIL_USERNAME: "ferdium@yourdomain.com"
+      MAIL_PASSWORD: "REPLACE_ME"
+      MAIL_SENDER: "ferdium@yourdomain.com"
+
+      # --- features ----------------------------------------------------------
+      # IS_REGISTRATION_ENABLED=false the moment you've finished setting up
+      # your own account(s). Otherwise anyone who reaches the server can sign up.
+      # (Set it to "true" only while registering your account, then back to "false".)
+      IS_REGISTRATION_ENABLED: "false"
+      IS_CREATION_ENABLED: "true"
+      IS_DASHBOARD_ENABLED: "true"
+
+      # --- the privacy decision ----------------------------------------------
+      # When true, your server proxies recipe lookups to Franz upstream so you
+      # see the full Franz recipe library. When false, only the recipes you
+      # explicitly host locally are served, and your server never reaches out
+      # to Franz at all. Privacy-first answer: false.
+      CONNECT_WITH_FRANZ: "false"
+
+      # --- crypto ------------------------------------------------------------
+      # Modern Ferdium server uses PEM-based JWTs. Leave true.
+      JWT_USE_PEM: "true"
+
+    volumes:
+      # SQLite DB + JWT key material live here. Back this up.
+      - /docker/ferdium-server/data:/data
+      # Locally hosted recipes (the ones served when CONNECT_WITH_FRANZ=false)
+      - /docker/ferdium-server/recipes:/app/build/recipes
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.31
+
+networks:
+  pi_docker_network:
+    external: true

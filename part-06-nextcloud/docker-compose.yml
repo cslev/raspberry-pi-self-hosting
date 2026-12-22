@@ -1,0 +1,70 @@
+# Part 6 — Nextcloud (MariaDB + Redis + Nextcloud)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-6/
+services:
+  db:
+    container_name: db
+    hostname: db
+    image: mariadb:11.8
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --binlog-format=ROW --innodb-file-per-table=1 --innodb-log-file-size=256M --slow-query-log=ON --long-query-time=2
+    volumes:
+      - '/mnt/storage/cloud/nextcloud_data/db:/var/lib/mysql'
+    environment:
+      - MYSQL_ROOT_PASSWORD=$MYSQL_ROOT_PASSWORD
+      - MYSQL_PASSWORD=$MYSQL_PASSWORD
+      - MYSQL_DATABASE=db
+      - MYSQL_USER=mysql_user
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.11
+
+  redis:
+    container_name: redis
+    hostname: redis
+    image: redis:latest
+    restart: unless-stopped
+    command: redis-server --requirepass $REDIS_PASSWORD
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.12
+
+  nextcloud:
+    container_name: nextcloud
+    hostname: nextcloud
+    image: nextcloud:latest
+    restart: unless-stopped
+    dns: 172.30.1.3
+    volumes:
+      - '/etc/localtime:/etc/localtime:ro'
+      - '/mnt/storage/cloud/nextcloud_data/www:/var/www/html:rw'
+      - '/mnt/storage/cloud/nextcloud_data/data:/var/www/html/data:rw'
+      - '/mnt/storage/cloud/nextcloud_data/mpm_prefork.conf:/etc/apache2/mods-available/mpm_prefork.conf:ro'
+    mem_limit: 3g
+    memswap_limit: 3g
+    environment:
+      - MYSQL_PASSWORD=$MYSQL_PASSWORD
+      - MYSQL_DATABASE=db
+      - MYSQL_USER=mysql_user
+      - MYSQL_HOST=db
+      - REDIS_HOST=redis
+      - REDIS_HOST_PASSWORD=$REDIS_PASSWORD
+      - REDIS_HOST_PORT=6379
+      - VIRTUAL_HOST=cloud.[YOURDOMAIN.COM]
+      - LETSENCRYPT_HOST=cloud.[YOURDOMAIN.COM]
+      - TRUSTED_PROXIES=172.30.1.254
+      - OVERWRITEHOST=cloud.[YOURDOMAIN.COM]
+      - OVERWRITEPROTOCOL=https
+      - PHP_MEMORY_LIMIT=512M
+      - PHP_UPLOAD_LIMIT=1024M
+      - NEXTCLOUD_ADMIN_USER=$NEXTCLOUD_ADMIN_USER
+      - NEXTCLOUD_ADMIN_PASSWORD=$NEXTCLOUD_ADMIN_PASSWORD
+    depends_on:
+      - db
+      - redis
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.10
+
+networks:
+  pi_docker_network:
+    external: true

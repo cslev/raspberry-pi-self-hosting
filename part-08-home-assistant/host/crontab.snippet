@@ -1,0 +1,4 @@
+# Part 8 — Home Assistant (start the screen listener at boot)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-8/
+# On the Pi: the pi user's crontab (crontab -e as pi)
+@reboot bash /mnt/storage/docker/homeassistant/control_host/read_named_pipe.sh /mnt/storage/docker/homeassistant/control_host
