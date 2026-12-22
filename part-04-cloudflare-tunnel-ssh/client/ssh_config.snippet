@@ -2,7 +2,7 @@
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-4/
 # On your client machine (not the Pi): ~/.ssh/config
 Host callisto
-  HostName callisto.[YOURDOMAIN.COM]
+  HostName callisto.yourdomain.tld
   Port 22
   ProxyCommand /usr/local/bin/cloudflared access ssh --hostname %h
   User pi

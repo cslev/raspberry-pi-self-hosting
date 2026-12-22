@@ -13,7 +13,7 @@ The alternative, NGINX as a reverse proxy when you have a public IP, is covered 
 | File | Goes to | Notes |
 |------|---------|-------|
 | [docker-compose.yml](docker-compose.yml) | Portainer stack `cloudflared` | Needs the `CLOUDFLARE_TUNNEL_TOKEN` environment variable. |
-| [client/ssh_config.snippet](client/ssh_config.snippet) | `~/.ssh/config` on your client machine, not the Pi | Replace `[YOURDOMAIN.COM]`. |
+| [client/ssh_config.snippet](client/ssh_config.snippet) | `~/.ssh/config` on your client machine, not the Pi | Replace `yourdomain.tld`. |
 
 ## Prerequisites
 - [Part 2](../part-02-docker-portainer/): Docker, Portainer and the external `pi_docker_network`.

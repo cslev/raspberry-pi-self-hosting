@@ -29,7 +29,7 @@ Outline, a self-hosted Notion alternative, with its own Postgres 15 database and
 
    Copy the client ID and secret from the Credentials tab.
 2. Look up the Redis IP and password in your Nextcloud stack.
-3. In the compose file, replace `<REDIS_IP>`, `<your_outline_domain>` and `<your_keycloak_domain>`.
+3. In the compose file, replace `<REDIS_IP>`, `outline.yourdomain.tld` and `sso.yourdomain.tld`.
 4. Define these stack environment variables in Portainer:
    - `PGPASS`: Postgres password
    - `SECRET_KEY`: `openssl rand -hex 32`
@@ -44,7 +44,7 @@ Outline, a self-hosted Notion alternative, with its own Postgres 15 database and
    ```
 7. Remote access:
    - Cloudflare Tunnel: add a public hostname, HTTP, `172.30.1.17:3000`.
-   - NGINX: copy `outline.conf` into `conf.d`, replace `YOURDOMAIN.TLD`, add the `outline` rate-limit zone below to `nginx.conf`, then reload NGINX.
+   - NGINX: copy `outline.conf` into `conf.d`, replace `yourdomain.tld`, add the `outline` rate-limit zone below to `nginx.conf`, then reload NGINX.
 8. Open your Outline domain and log in via SSO.
 
 ## Changes to earlier parts

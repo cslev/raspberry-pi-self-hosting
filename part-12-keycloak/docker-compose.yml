@@ -18,8 +18,8 @@ services:
       KC_PROXY: edge
       KC_HTTP_ENABLED: true
       KC_HOSTNAME_STRICT_BACKCHANNEL: false
-      KC_HOSTNAME: https://<your_keycloak_domain>
-      KC_HOSTNAME_ADMIN: https://<your_keycloak_domain>
+      KC_HOSTNAME: https://sso.yourdomain.tld
+      KC_HOSTNAME_ADMIN: https://sso.yourdomain.tld
       KC_HOSTNAME_STRICT_HTTPS: true
     # ports:
     #   - "8080:8080"

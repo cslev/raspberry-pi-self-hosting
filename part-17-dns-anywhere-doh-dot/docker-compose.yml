@@ -42,8 +42,8 @@ services:
       DNS2: "no"                            # no fallback — all queries go encrypted
       DNSSEC: "true"
       DNSMASQ_LISTENING: "all"
-      VIRTUAL_HOST: "pihole.yourdomain.com"
-      FTLCONF_webserver_domain: "pihole.yourdomain.com"
+      VIRTUAL_HOST: "pihole.yourdomain.tld"
+      FTLCONF_webserver_domain: "pihole.yourdomain.tld"
       FTLCONF_webserver_port: "80"          # plain HTTP — nginx handles TLS
       HOSTNAME: "pihole"
       FTLCONF_dns_EDNS0ECS: "true"          # use /32 ECS from dnsdist as the client ID

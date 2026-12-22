@@ -4,7 +4,7 @@ This repo is the companion to the "How I Run My Entire Digital Life on a Raspber
 
 ## What the files are
 
-- They are the **example setups from the blog posts**, with placeholders (`YOURDOMAIN.TLD`, `CHANGE_ME`, `<your_keycloak_domain>`, `172.30.1.x`). Keep it that way: **never commit real domains, passwords, tokens, keys or certificates.** Real values belong in an untracked `.env` (gitignored) or on the Pi only.
+- They are the **example setups from the blog posts**, with placeholders (`yourdomain.tld` and its subdomains such as `sso.yourdomain.tld`, `CHANGE_ME`, `172.30.1.x`). Keep it that way: **never commit real domains, passwords, tokens, keys or certificates.** Real values belong in an untracked `.env` (gitignored) or on the Pi only.
 - The blog post is the source of truth for intent. When the files and the post disagree, flag it instead of silently picking one.
 
 ## When editing

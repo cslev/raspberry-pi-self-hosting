@@ -12,7 +12,7 @@ Transmission running inside the `haugene/transmission-openvpn` container, which 
 |---|---|---|
 | [`docker-compose.yml`](docker-compose.yml) | Portainer stack named `torrent` | Needs the env vars listed below |
 | [`host/etc/exports.snippet`](host/etc/exports.snippet) | Append to `/etc/exports` | Adjust the subnet to your LAN |
-| [`nginx/conf.d/transmission.conf`](nginx/conf.d/transmission.conf) | Part 16's `conf.d` directory | Only if you use NGINX; replace `bt.YOURDOMAIN.TLD` with your own hostname |
+| [`nginx/conf.d/transmission.conf`](nginx/conf.d/transmission.conf) | Part 16's `conf.d` directory | Only if you use NGINX; replace `bt.yourdomain.tld` with your own hostname |
 
 ## Prerequisites
 - [Part 1](../part-01-hardware-encrypted-storage/): encrypted storage mounted at `/mnt/storage`.

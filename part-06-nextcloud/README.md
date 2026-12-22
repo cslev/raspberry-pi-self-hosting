@@ -24,11 +24,11 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
 
 ## Configure
 1. Copy `mpm_prefork.conf` to `/mnt/storage/cloud/nextcloud_data/mpm_prefork.conf` **before** deploying. If the path is missing, Docker creates a directory there and Apache won't start.
-2. Replace `cloud.[YOURDOMAIN.COM]` in `VIRTUAL_HOST`, `LETSENCRYPT_HOST` and `OVERWRITEHOST` with your domain.
+2. Replace `cloud.yourdomain.tld` in `VIRTUAL_HOST`, `LETSENCRYPT_HOST` and `OVERWRITEHOST` with your domain.
 3. Define these env vars (Portainer stack variables, or a `.env` next to the compose file): `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `NEXTCLOUD_ADMIN_USER`, `NEXTCLOUD_ADMIN_PASSWORD`.
 4. Deploy: `docker compose up -d` (or deploy the stack in Portainer).
 5. Check the caps took effect: `docker exec nextcloud apache2ctl -M | grep mpm` shows `mpm_prefork_module`, and `docker stats --no-stream nextcloud` shows a `3GiB` limit.
-6. Add a public hostname for `http://172.30.1.10:80` in the Cloudflare tunnel, or drop `nginx/conf.d/nextcloud.conf` into Part 16's `conf.d` (replace `cloud.YOURDOMAIN.TLD`) and reload NGINX.
+6. Add a public hostname for `http://172.30.1.10:80` in the Cloudflare tunnel, or drop `nginx/conf.d/nextcloud.conf` into Part 16's `conf.d` (replace `cloud.yourdomain.tld`) and reload NGINX.
 7. Switch Nextcloud to cron mode and install the crontab line as root:
    ```console
    # docker exec --user www-data nextcloud php occ background:cron
@@ -38,7 +38,7 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
    Make sure the `pi` user's crontab has no `cron.php` line.
 8. One-off `occ` settings from the post, as needed:
    - `config:system:set maintenance_window_start --type=integer --value=18` (integer hour in UTC; the window is 4 hours long)
-   - `config:system:set overwrite.cli.url --value="https://cloud.YOURDOMAIN.TLD"`
+   - `config:system:set overwrite.cli.url --value="https://cloud.yourdomain.tld"`
    - `config:system:set default_phone_region --value="SG"`
    - `maintenance:repair --include-expensive`, `db:add-missing-indices` when the setup checks ask for them
    - `config:system:set allow_local_remote_servers --type=boolean --value=true` only if an OIDC provider on the same LAN ([Part 12](../part-12-keycloak/)) fails at the token endpoint

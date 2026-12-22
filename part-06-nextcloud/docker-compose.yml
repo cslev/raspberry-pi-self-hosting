@@ -49,10 +49,10 @@ services:
       - REDIS_HOST=redis
       - REDIS_HOST_PASSWORD=$REDIS_PASSWORD
       - REDIS_HOST_PORT=6379
-      - VIRTUAL_HOST=cloud.[YOURDOMAIN.COM]
-      - LETSENCRYPT_HOST=cloud.[YOURDOMAIN.COM]
+      - VIRTUAL_HOST=cloud.yourdomain.tld
+      - LETSENCRYPT_HOST=cloud.yourdomain.tld
       - TRUSTED_PROXIES=172.30.1.254
-      - OVERWRITEHOST=cloud.[YOURDOMAIN.COM]
+      - OVERWRITEHOST=cloud.yourdomain.tld
       - OVERWRITEPROTOCOL=https
       - PHP_MEMORY_LIMIT=512M
       - PHP_UPLOAD_LIMIT=1024M

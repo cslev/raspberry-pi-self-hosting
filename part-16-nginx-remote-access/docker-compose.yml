@@ -13,8 +13,8 @@ services:
     volumes:
 #directories
       - "/docker/nginx/certs:/etc/ssl/mtls:ro" #for mTLS certs
-      - "/etc/letsencrypt/live/YOUR_DOMAIN.TLD:/etc/nginx/letsencrypt/live/YOUR_DOMAIN.TLD:ro" #for the Let's Encrypt SSL symlinks
-      - "/etc/letsencrypt/archive/YOUR_DOMAIN.TLD:/etc/nginx/letsencrypt/archive/YOUR_DOMAIN.TLD:ro" #for the Let's Encrypt SSL symlinks
+      - "/etc/letsencrypt/live/yourdomain.tld:/etc/nginx/letsencrypt/live/yourdomain.tld:ro" #for the Let's Encrypt SSL symlinks
+      - "/etc/letsencrypt/archive/yourdomain.tld:/etc/nginx/letsencrypt/archive/yourdomain.tld:ro" #for the Let's Encrypt SSL symlinks
 # Part 19 — acme.sh wildcard certs replace certbot: drop the two letsencrypt lines above and use this instead
 #      - "/home/USER/.acme.sh/yourdomain.tld_ecc:/etc/ssl/yourdomain.tld:ro"
       - "/docker/nginx/log:/var/log/nginx:rw" #for the logs

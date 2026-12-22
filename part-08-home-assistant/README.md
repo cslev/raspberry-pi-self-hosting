@@ -17,7 +17,7 @@ Home Assistant in a container with host networking and a Zigbee USB stick passed
 | [`host/etc/lightdm/lightdm.conf.snippet`](host/etc/lightdm/lightdm.conf.snippet) | `/etc/lightdm/lightdm.conf`, under `[Seat:*]` | Xfce autologin |
 | [`host/autostart.desktop`](host/autostart.desktop) | `/home/pi/.config/autostart/autostart.desktop` | Runs `autostart.sh` after login |
 | [`host/autostart.sh`](host/autostart.sh) | `/home/pi/autostart.sh` | Chromium kiosk; make it executable |
-| [`nginx/conf.d/homeassistant.conf`](nginx/conf.d/homeassistant.conf) | Part 16's `conf.d` directory | Only if you use NGINX; replace `ha.YOURDOMAIN.TLD` with your own hostname |
+| [`nginx/conf.d/homeassistant.conf`](nginx/conf.d/homeassistant.conf) | Part 16's `conf.d` directory | Only if you use NGINX; replace `ha.yourdomain.tld` with your own hostname |
 
 ## Prerequisites
 - [Part 1](../part-01-hardware-encrypted-storage/): encrypted storage at `/mnt/storage` (also holds the Chromium profile/cache).

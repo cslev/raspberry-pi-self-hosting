@@ -21,10 +21,10 @@ The optional Ferdium sync server (`ferdium/ferdium-server`), so the Ferdium desk
 
 ## Configure
 1. Create the data dirs: `mkdir -p /docker/ferdium-server/{data,recipes}`.
-2. In `docker-compose.yml`, replace `ferdium.yourdomain.com` in `APP_URL`. Either fill in the SMTP block (`SMTP_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SENDER`) or skip password-reset mail.
+2. In `docker-compose.yml`, replace `ferdium.yourdomain.tld` in `APP_URL`. Either fill in the SMTP block (`SMTP_HOST`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SENDER`) or skip password-reset mail.
 3. For the first run only, set `IS_REGISTRATION_ENABLED: "true"`. Then run `docker compose up -d` from the stack dir and check `docker logs -f ferdium-server` for the server listening on port 3333.
-4. In `nginx/conf.d/ferdium.conf`, replace `ferdium.yourdomain.com` and copy the file into nginx's `conf.d`. Add a CNAME `ferdium` that points at your DDNS host, then run `nginx -t && nginx -s reload`. Check it with `curl -sI https://ferdium.yourdomain.com/health`, which should return `HTTP/2 200`. A 502 usually means the IP in the compose file and the IP in nginx don't match.
-5. Register from the desktop app, not the browser, because the web dashboard has no sign-up page. On the welcome screen, click the gear icon and change the server to `https://ferdium.yourdomain.com`, then click "Create a free account". To confirm the account exists:
+4. In `nginx/conf.d/ferdium.conf`, replace `ferdium.yourdomain.tld` and copy the file into nginx's `conf.d`. Add a CNAME `ferdium` that points at your DDNS host, then run `nginx -t && nginx -s reload`. Check it with `curl -sI https://ferdium.yourdomain.tld/health`, which should return `HTTP/2 200`. A 502 usually means the IP in the compose file and the IP in nginx don't match.
+5. Register from the desktop app, not the browser, because the web dashboard has no sign-up page. On the welcome screen, click the gear icon and change the server to `https://ferdium.yourdomain.tld`, then click "Create a free account". To confirm the account exists:
    `docker exec ferdium-server sqlite3 /data/ferdium.sqlite "SELECT id, email, username, created_at FROM users;"`
 6. Close registration straight away: set `IS_REGISTRATION_ENABLED: "false"` again (as in this file) and run `docker compose up -d`.
 7. Back up `/docker/ferdium-server/data`, which holds `ferdium.sqlite` and the `*.pem` JWT keys. The post runs a nightly `sqlite3 ferdium.sqlite ".backup '/backups/ferdium-$(date +%F).sqlite'"` in a cron container, then Nextcloud ([Part 6](../part-06-nextcloud/)) syncs the backups off the Pi.

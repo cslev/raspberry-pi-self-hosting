@@ -4,7 +4,7 @@
 
 Companion repo for the [Raspberry Pi self-hosting blog series](https://cslev.vip/blog/raspberry-pi-self-hosting-part-1/). Each part of the series has its own directory with the Docker Compose files and configs from that post, a short README on how to set it up, and a link back to the full post.
 
-These are the **example setups from the posts**, not a dump of a live system. Domains, passwords, tokens and IPs are placeholders (`YOURDOMAIN.TLD`, `CHANGE_ME`, `172.30.1.x`, ...). Replace them before deploying.
+These are the **example setups from the posts**, not a dump of a live system. Domains, passwords, tokens and IPs are placeholders (`yourdomain.tld`, `CHANGE_ME`, `172.30.1.x`, ...). Replace them before deploying.
 
 ## The series
 

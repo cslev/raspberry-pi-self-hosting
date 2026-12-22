@@ -12,7 +12,7 @@ services:
       # APP_URL is what the server reports to clients as its public URL.
       # If you're behind an nginx reverse proxy (and you should be), set this
       # to the public HTTPS URL, NOT the container's internal address.
-      APP_URL: "https://ferdium.yourdomain.com"
+      APP_URL: "https://ferdium.yourdomain.tld"
 
       # --- database ----------------------------------------------------------
       # SQLite is the right default for a personal/family instance.
@@ -33,9 +33,9 @@ services:
       SMTP_HOST: "smtp.yourmailprovider.com"
       SMTP_PORT: 587
       MAIL_SSL: "true"
-      MAIL_USERNAME: "ferdium@yourdomain.com"
+      MAIL_USERNAME: "ferdium@yourdomain.tld"
       MAIL_PASSWORD: "REPLACE_ME"
-      MAIL_SENDER: "ferdium@yourdomain.com"
+      MAIL_SENDER: "ferdium@yourdomain.tld"
 
       # --- features ----------------------------------------------------------
       # IS_REGISTRATION_ENABLED=false the moment you've finished setting up

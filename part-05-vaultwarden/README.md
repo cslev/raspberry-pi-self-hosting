@@ -11,7 +11,7 @@ Vaultwarden, a lightweight Bitwarden-compatible server, at `172.30.1.6` on `pi_d
 | File | Goes to | Notes |
 |------|---------|-------|
 | [docker-compose.yml](docker-compose.yml) | Portainer stack `vaultwarden` | Data in `/mnt/storage/docker/vaultwarden`. |
-| [nginx/conf.d/vaultwarden.conf](nginx/conf.d/vaultwarden.conf) | NGINX `conf.d` directory from [Part 16](../part-16-nginx-remote-access/) (`/etc/nginx/conf.d/` in the container) | Only for the NGINX path. Replace `YOURDOMAIN.TLD`. |
+| [nginx/conf.d/vaultwarden.conf](nginx/conf.d/vaultwarden.conf) | NGINX `conf.d` directory from [Part 16](../part-16-nginx-remote-access/) (`/etc/nginx/conf.d/` in the container) | Only for the NGINX path. Replace `yourdomain.tld`. |
 | [nginx/nginx.conf.snippet](nginx/nginx.conf.snippet) | `http { }` block of the Part 16 `nginx.conf` | Defines the `vaultwarden` and `vaultwarden_icons` rate-limit zones. |
 
 ## Prerequisites
