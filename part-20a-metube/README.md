@@ -40,14 +40,14 @@ The appendix covers MeTube, a yt-dlp web UI, published behind nginx with a requi
 
 MeTube (appendix):
 
-3. Run `docker compose up -d` from the MeTube stack dir. Keep `YTDL_OPTIONS` single-quoted, and don't add `user:`, because MeTube drops to `UID`/`GID` itself through `gosu`. To check what the container actually received, run `docker exec metube printenv YTDL_OPTIONS`. The options only apply to new downloads.
+3. Run `docker compose up -d` from the MeTube stack dir. Downloads land in `/mnt/storage/music/temp/ytm`, outside the inbox; review them, then move them to `temp/inbox/singles/` for Beets ([Part 20/B](../part-20b-beets/)). Keep `YTDL_OPTIONS` single-quoted, and don't add `user:`, because MeTube drops to `UID`/`GID` itself through `gosu`. To check what the container actually received, run `docker exec metube printenv YTDL_OPTIONS`. The options only apply to new downloads.
 4. Add the line from `nginx/nginx.conf.snippet` to the `http {}` block of `nginx.conf`.
 5. Copy `nginx/conf.d/metube.conf` into `conf.d`, replace `metube.yourdomain.tld`, and run `nginx -t` before you reload.
    - The vhost includes `/etc/nginx/conf.d/bot-defense.inc`, which no post in the series defines. Create your own, or remove that line.
    - Don't add `proxy_read_timeout` here. It's already set in `proxy.conf`, and a second copy is a hard error.
 6. Install a client certificate on each device. Android rejects `.p12` files made with OpenSSL 3 defaults, so re-export with the legacy cipher:
    `openssl pkcs12 -export -legacy -in client.crt -inkey client.key -certfile ca.crt -out client.p12 -passout pass:something-simple`
-7. Don't delete MeTube's mounted download folder while the container runs. Empty it instead. If you've already deleted it, recreate it owned by 1000:1000 and run `docker restart metube`.
+7. Don't delete MeTube's mounted download folder (`temp/ytm`) while the container runs. Empty it instead. If you've already deleted it, recreate it owned by 1000:1000 and run `docker restart metube`.
 
 ## Changes to earlier parts
 _Already merged into the earlier part's files, each marked with a `# Part N` comment (where the change is optional, it is left commented out). The snippets below show what the post asks for._

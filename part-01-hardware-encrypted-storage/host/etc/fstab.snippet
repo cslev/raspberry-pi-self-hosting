@@ -1,9 +1,12 @@
-# Part 1 — Host storage (USB key + bind mounts off the SD card)
+# Part 1 — Host storage (USB key, encrypted SSD, bind mounts off the SD card)
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-1/
 # On the Pi: /etc/fstab (append these lines)
 
 # USB key holding the LUKS key file (get the PARTUUID from: blkid /dev/sda1)
-PARTUUID=8e9e1b33-01 /mnt/usbkey ext4 defaults,noatime 0 0
+PARTUUID=8e9e1b33-01 /mnt/usbkey ext4 defaults,nofail 0 0
+
+# The decrypted SSD (unlocked at boot by /etc/crypttab, mounted here)
+/dev/mapper/crypt_2TB  /mnt/storage  ext4  defaults,noatime  0  2
 
 # Bonus Round II: move write-heavy paths onto the encrypted SSD
 /mnt/storage/pi-home-cache  /home/pi/.cache  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0

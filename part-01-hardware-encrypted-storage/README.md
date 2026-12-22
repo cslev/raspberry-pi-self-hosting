@@ -12,7 +12,7 @@ There are no containers in this part, only host configuration.
 ## Files
 | File | Goes to (on the Pi) | Notes |
 |------|---------------------|-------|
-| [host/etc/fstab.snippet](host/etc/fstab.snippet) | `/etc/fstab` | Append. USB key mount plus the four bind mounts. Replace the `PARTUUID` with yours. |
+| [host/etc/fstab.snippet](host/etc/fstab.snippet) | `/etc/fstab` | Append. USB key mount, the decrypted SSD mount and the four bind mounts. Replace the `PARTUUID` with yours. |
 | [host/etc/crypttab.snippet](host/etc/crypttab.snippet) | `/etc/crypttab` | Append. Replace the `UUID` with your LUKS UUID. |
 | [host/etc/dphys-swapfile.snippet](host/etc/dphys-swapfile.snippet) | `/etc/dphys-swapfile` | Edit the existing (commented-out) lines. |
 | [host/etc/systemd/system/dphys-swapfile.service.d/override.conf](host/etc/systemd/system/dphys-swapfile.service.d/override.conf) | same path | Created by `systemctl edit dphys-swapfile`. |
@@ -28,10 +28,10 @@ There are no containers in this part, only host configuration.
 ## Configure
 1. Encrypt the SSD and create the filesystem (this wipes the disk):
    `apt install cryptsetup`, `cryptsetup luksFormat /dev/nvme0n1`, `cryptsetup luksOpen /dev/nvme0n1 crypt_2TB`, `mkfs.ext4 /dev/mapper/crypt_2TB -n storage`.
-2. Mount the USB stick at `/mnt/usbkey`, get its `PARTUUID` with `blkid /dev/sda1`, and add the first line of `fstab.snippet` to `/etc/fstab`. Test with `mount -a`.
+2. Create the mount points (`mkdir -p /mnt/storage /mnt/usbkey`), mount the USB stick at `/mnt/usbkey`, get its `PARTUUID` with `blkid /dev/sda1`, and add the first line of `fstab.snippet` to `/etc/fstab`. Test with `mount -a`.
 3. Create the key file and add it to LUKS:
    `dd if=/dev/urandom of=/mnt/usbkey/key bs=4096 count=1`, `chmod 400 /mnt/usbkey/key`, `cryptsetup luksAddKey /dev/nvme0n1 /mnt/usbkey/key`.
-4. Get the LUKS UUID (`cryptsetup luksDump /dev/nvme0n1 | grep UUID`) and add `crypttab.snippet` to `/etc/crypttab`. Test with `cryptdisks_start crypt_2TB`, then reboot.
+4. Get the LUKS UUID (`cryptsetup luksDump /dev/nvme0n1 | grep UUID`) and add `crypttab.snippet` to `/etc/crypttab`. crypttab only unlocks the drive, so also add the `/dev/mapper/crypt_2TB` line from `fstab.snippet` to `/etc/fstab` to mount it at `/mnt/storage`. Neither line uses `nofail` on purpose: without the USB key, the boot stops at the passphrase prompt instead of running everything off the SD card. Test with `cryptdisks_start crypt_2TB` and `mount /mnt/storage`, then reboot.
 5. `chown pi:pi -R /mnt/storage`.
 6. Swap (check `swapon --show` first; this assumes the stock `dphys-swapfile` setup):
    `dphys-swapfile swapoff`, apply `dphys-swapfile.snippet`, confirm with `grep -E '^#?CONF_(SWAPFILE|SWAPSIZE|MAXSWAP)=' /etc/dphys-swapfile` that both lines are uncommented, then `mkdir -p /mnt/storage/swap`, `dphys-swapfile setup`, `dphys-swapfile swapon`, `rm -f /var/swap`.
@@ -40,5 +40,3 @@ There are no containers in this part, only host configuration.
 8. earlyoom: `apt install earlyoom`, apply `earlyoom.snippet`, `systemctl restart earlyoom`, and check the last startup block in `journalctl -u earlyoom`.
 9. Reboot on panic: add `90-reboot-on-panic.conf`, run `sysctl --system`.
 10. Watchdog: `apt install watchdog`, `systemctl enable --now watchdog`, apply `watchdog.conf.snippet`, `systemctl restart watchdog`. The journal should show `load=24,18,12`. Never `kill -9` the watchdog process.
-
-Note: the post mounts `/dev/mapper/crypt_2TB` by hand and does not show the `/etc/fstab` line that mounts it at `/mnt/storage` at boot. Make sure your setup mounts it there, because the swap override and the bind mounts all depend on `/mnt/storage`.
