@@ -10,6 +10,8 @@ services:
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.7
     container_name: keycloak
+    # Part 16 — behind NGINX instead of a Cloudflare Tunnel, keep only KC_HEALTH_ENABLED,
+    # KC_HTTP_ENABLED, KC_HOSTNAME and KC_HOSTNAME_ADMIN
     environment:
       # KC_BOOTSTRAP_ADMIN_USERNAME: keycloak_admin
       # KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak_secret

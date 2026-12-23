@@ -15,7 +15,6 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 | [config/nginx/ssl.conf](config/nginx/ssl.conf) | `/docker/nginx/config/nginx/ssl.conf` | Shared TLS settings and headers; mTLS CA lines enabled (final state) |
 | [config/nginx/proxy.conf](config/nginx/proxy.conf) | `/docker/nginx/config/nginx/proxy.conf` | Shared proxy headers/timeouts |
 | [config/nginx/conf.d/portainer.conf](config/nginx/conf.d/portainer.conf) | `/docker/nginx/config/nginx/conf.d/portainer.conf` | Example subdomain, with `ssl_verify_client on` (final state) |
-| [config/nginx/conf.d/keycloak.conf](config/nginx/conf.d/keycloak.conf) | `/docker/nginx/config/nginx/conf.d/keycloak.conf` | Keycloak block from "Extra configs for other services" |
 | [html/robots.txt](html/robots.txt) | `/docker/nginx/html/robots.txt` | Disallow all crawlers |
 | [host/etc/ddclient.conf](host/etc/ddclient.conf) | `/etc/ddclient.conf` | Namecheap DDNS client |
 | [host/etc/ufw/before.rules.snippet](host/etc/ufw/before.rules.snippet) | merge into `/etc/ufw/before.rules` | ipset DROP rules and ping drop |
@@ -28,7 +27,6 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 - [Part 2](../part-02-docker-portainer/): Docker and the external `pi_docker_network` (NGINX gets `172.30.1.251`; Portainer is at `172.30.1.250:9000`).
 - [Part 3](../part-03-pihole-dnscrypt/): Pi-hole at `172.30.1.3`, used as the container's DNS.
 - A domain at Namecheap, and a router where you can set port forwarding (DNAT).
-- [Part 12](../part-12-keycloak/) only if you use the Keycloak block.
 
 ## Configure
 1. Router: forward SSH (custom external port, e.g. `5544` -> `22`), `80` -> `80` and `443` -> `443` to the Pi's LAN IP.
@@ -48,20 +46,7 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 
 ## Changes to earlier parts
 - [Part 4](../part-04-cloudflare-tunnel-ssh/): the Cloudflare Tunnel is no longer needed for remote access; the domain's DNS goes back to Namecheap.
-- [Part 12](../part-12-keycloak/): to get the Keycloak admin console loading behind NGINX, the post runs Keycloak (still `quay.io/keycloak/keycloak:26.0.7`, `command: start`, H2 volume mounted, `172.30.1.30`) with this `environment:` block. Note it differs from the "NGINX-based access" env set in Part 12 itself (no `https://` in `KC_HOSTNAME`, no `KC_HOSTNAME_ADMIN`/`KC_HEALTH_ENABLED`/`KC_HTTP_ENABLED`):
-
-```yaml
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: keycloak_admin
-      KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak_secret
-      KC_PROXY: edge
-      KC_PROXY_ADDRESS_FORWARDING: true
-      KC_PROXY_HEADERS: xforwarded
-      KC_HOSTNAME: sso.yourdomain.tld
-      KC_HOSTNAME_STRICT: true
-      KC_HOSTNAME_STRICT_HTTPS: true
-      KC_HTTP_RELATIVE_PATH: /
-```
+- [Part 12](../part-12-keycloak/): behind NGINX, Keycloak needs only the four environment variables listed under "NGINX instead of Cloudflare Tunnel" in Part 12's README, and Part 12's [`nginx/conf.d/keycloak.conf`](../part-12-keycloak/nginx/conf.d/keycloak.conf) as its vhost.
 
 ## Changed by later parts
 Already merged into the files here, each marked with a `# Part N` comment:
