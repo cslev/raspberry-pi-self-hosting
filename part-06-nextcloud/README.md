@@ -19,14 +19,15 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
 - [Part 1](../part-01-hardware-encrypted-storage/): encrypted storage mounted at `/mnt/storage`.
 - [Part 2](../part-02-docker-portainer/): Docker, Portainer and the external `pi_docker_network` (172.30.1.0/24).
 - [Part 3](../part-03-pihole-dnscrypt/): Pi-hole at 172.30.1.3 (used as `dns:`).
-- [Part 4](../part-04-cloudflare-tunnel-ssh/): Cloudflare tunnel; `cloudflared` at 172.30.1.254 is the `TRUSTED_PROXIES` value.
-- Optional: [Part 16](../part-16-nginx-remote-access/) for NGINX remote access (set `TRUSTED_PROXIES` to your reverse proxy's IP then).
+- [Part 4](../part-04-cloudflare-tunnel-ssh/): Cloudflare tunnel (`cloudflared` at 172.30.1.254), or
+- [Part 16](../part-16-nginx-remote-access/): NGINX remote access (NGINX at 172.30.1.251). `TRUSTED_PROXIES` lists both IPs, so either works; change them if your containers use different ones.
 
 ## Configure
 1. Copy `mpm_prefork.conf` to `/mnt/storage/cloud/nextcloud_data/mpm_prefork.conf` **before** deploying. If the path is missing, Docker creates a directory there and Apache won't start.
-2. Replace `cloud.yourdomain.tld` in `VIRTUAL_HOST`, `LETSENCRYPT_HOST` and `OVERWRITEHOST` with your domain.
+2. Replace `cloud.yourdomain.tld` in `OVERWRITEHOST` with your domain.
 3. Define these env vars (Portainer stack variables, or a `.env` next to the compose file): `MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`, `REDIS_PASSWORD`, `NEXTCLOUD_ADMIN_USER`, `NEXTCLOUD_ADMIN_PASSWORD`.
-4. Deploy: `docker compose up -d` (or deploy the stack in Portainer).
+4. Deploy: `docker compose up -d` (or deploy the stack in Portainer). Nextcloud only starts once `db` and `redis` pass their healthchecks; `docker ps` shows them as `healthy`.
+   - Upgrading an existing install from an older MariaDB image? Back up `/mnt/storage/cloud/nextcloud_data/db` first. `MARIADB_AUTO_UPGRADE=1` upgrades the data files in place on the first start, and that can't be undone without the backup.
 5. Check the caps took effect: `docker exec nextcloud apache2ctl -M | grep mpm` shows `mpm_prefork_module`, and `docker stats --no-stream nextcloud` shows a `3GiB` limit.
 6. Add a public hostname for `http://172.30.1.10:80` in the Cloudflare tunnel, or drop `nginx/conf.d/nextcloud.conf` into Part 16's `conf.d` (replace `cloud.yourdomain.tld`) and reload NGINX.
 7. Switch Nextcloud to cron mode and install the crontab line as root:
