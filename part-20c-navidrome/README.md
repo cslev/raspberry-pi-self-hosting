@@ -10,7 +10,7 @@
 ## Files
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
-| [`docker-compose.yml`](docker-compose.yml) | your Navidrome stack dir (the post doesn't name one) | Runs as `user: "1000:1000"`. Static IP 172.30.1.50, port 4533. |
+| [`docker-compose.yml`](docker-compose.yml) | the `music` stack dir from Part 20/B (replaces its compose file) | The whole `music` stack: Beets from Part 20/B plus Navidrome. Navidrome runs as `user: "1000:1000"`, static IP 172.30.1.50, port 4533. |
 | [`nginx/conf.d/music.conf`](nginx/conf.d/music.conf) | nginx `conf.d/music.conf` (Part 16: `/mnt/storage/docker/nginx/config/nginx/conf.d/`) | Limits concurrent connections in general and the request rate only on `/share/`. |
 | [`nginx/nginx.conf.snippet`](nginx/nginx.conf.snippet) | inside `http {}` of the shared `nginx.conf` from Part 16 | The `navidrome_conn` and `navidrome_share` zones. |
 
@@ -31,7 +31,13 @@
    - `pi` stands for UID/GID 1000. Check yours with `id` and change `user:` to match if needed.
    - If the log says `unable to open database file`, the folder ownership is wrong.
 2. Make sure Navidrome can read every file: `find /mnt/storage/music/library -type f ! -perm -o=r | head` (and `-type d ! -perm -o=rx`) should print nothing. If it does, run `chmod -R a+rX /mnt/storage/music/library`.
-3. Run `docker compose up -d` from the stack dir, then `docker logs --tail 50 navidrome`.
+3. Run `docker compose up -d` from the `music` stack dir, then `docker logs --tail 50 navidrome`. Beets keeps running; Compose only creates Navidrome.
+   - To run the MeTube appendix (Part 20/A) in the same project as well, as the author does, merge the files instead of copying them:
+     ```console
+     docker compose -p music \
+       -f ../part-20a-metube/docker-compose.yml \
+       -f docker-compose.yml up -d
+     ```
 4. Before you publish the vhost, create the admin account, then an ordinary account for listening:
    ```console
    docker exec -it navidrome navidrome user create --username admin --admin

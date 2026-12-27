@@ -1,6 +1,21 @@
-# Part 20/C — Navidrome
+# Part 20/C — Navidrome, added to the music stack from Part 20/B (Beets + Navidrome)
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-20c/
 services:
+  beets:
+    image: lscr.io/linuxserver/beets:latest
+    container_name: beets
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Singapore
+    volumes:
+      - /mnt/storage/music/config/beets:/config
+      - /mnt/storage/music:/data
+    networks:
+      pi_docker_network:
+        ipv4_address: 172.30.1.52
+
   navidrome:
     image: navidrome/navidrome:latest
     container_name: navidrome

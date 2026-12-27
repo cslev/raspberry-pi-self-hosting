@@ -13,7 +13,7 @@ The appendix covers MeTube, a yt-dlp web UI, published behind nginx with a requi
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
 | [`licenses/TEMPLATE.txt`](licenses/TEMPLATE.txt) | `/mnt/storage/music/licenses/` | Template for the one text file per release that records where it came from and under what license. |
-| [`docker-compose.yml`](docker-compose.yml) | your MeTube stack dir (the post doesn't name one) | Appendix only. Downloads go to `/mnt/storage/music/temp/ytm`. |
+| [`docker-compose.yml`](docker-compose.yml) | the `music` stack from Parts 20/B and 20/C, or a stack of its own | Appendix only. Downloads go to `/mnt/storage/music/temp/ytm`. Filenames are `Artist - Track` when YouTube knows the artist, otherwise the video title; never the uploader. |
 | [`nginx/conf.d/metube.conf`](nginx/conf.d/metube.conf) | nginx `conf.d/metube.conf` (Part 16: `/mnt/storage/docker/nginx/config/nginx/conf.d/`) | Appendix only. Enforces `ssl_verify_client on`. |
 | [`nginx/nginx.conf.snippet`](nginx/nginx.conf.snippet) | inside `http {}` of the shared `nginx.conf` from Part 16 | The `metube` rate-limit zone. |
 
@@ -40,7 +40,7 @@ The appendix covers MeTube, a yt-dlp web UI, published behind nginx with a requi
 
 MeTube (appendix):
 
-3. Run `docker compose up -d` from the MeTube stack dir. Downloads land in `/mnt/storage/music/temp/ytm`, outside the inbox; review them, then move them to `temp/inbox/singles/` for Beets ([Part 20/B](../part-20b-beets/)). Keep `YTDL_OPTIONS` single-quoted, and don't add `user:`, because MeTube drops to `UID`/`GID` itself through `gosu`. To check what the container actually received, run `docker exec metube printenv YTDL_OPTIONS`. The options only apply to new downloads.
+3. Run `docker compose up -d` from the MeTube stack dir, or see Part 20/C's README to run it inside the `music` project. Downloads land in `/mnt/storage/music/temp/ytm`, outside the inbox; review them, then move them to `temp/inbox/singles/` for Beets ([Part 20/B](../part-20b-beets/)). Keep `YTDL_OPTIONS` single-quoted, and don't add `user:`, because MeTube drops to `UID`/`GID` itself through `gosu`. To check what the container actually received, run `docker exec metube printenv YTDL_OPTIONS`. The options only apply to new downloads.
 4. Add the line from `nginx/nginx.conf.snippet` to the `http {}` block of `nginx.conf`.
 5. Copy `nginx/conf.d/metube.conf` into `conf.d`, replace `metube.yourdomain.tld`, and run `nginx -t` before you reload.
    - The vhost includes `bot-defense.inc` and `bot-defense-php.inc`, the scanner filter from Part 16's "Bot defense" section. Copy both from [Part 16's `conf.d`](../part-16-nginx-remote-access/config/nginx/conf.d/), and make sure your `nginx.conf` has the two bot-defense `map` blocks from [Part 16's `nginx.conf`](../part-16-nginx-remote-access/config/nginx/nginx.conf), or remove the include lines.

@@ -11,7 +11,7 @@ services:
       - DOWNLOAD_DIR=/downloads
       - STATE_DIR=/downloads/.metube
       - TEMP_DIR=/downloads/.tmp
-      - OUTPUT_TEMPLATE=%(title)s.%(ext)s
+      - OUTPUT_TEMPLATE=%(artist&{} - |)s%(track,title)s.%(ext)s
       - 'YTDL_OPTIONS={"format":"bestaudio/best","writethumbnail":true,"postprocessor_args":{"ffmpeg":["-metadata","genre=","-metadata","comment=","-metadata","synopsis=","-metadata","description=","-metadata","date="]},"postprocessors":[{"key":"FFmpegExtractAudio","preferredcodec":"best"},{"key":"FFmpegMetadata","add_metadata":true},{"key":"EmbedThumbnail"}]}'
     volumes:
       - /mnt/storage/music/temp/ytm:/downloads

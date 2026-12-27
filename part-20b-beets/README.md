@@ -10,7 +10,7 @@
 ## Files
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
-| [`docker-compose.yml`](docker-compose.yml) | your Beets stack dir (the post doesn't name one) | Mounts `/mnt/storage/music` as `/data`. |
+| [`docker-compose.yml`](docker-compose.yml) | the stack dir of a stack called `music` (the post doesn't name a folder) | Starts the `music` stack, which Navidrome joins in Part 20/C. Mounts `/mnt/storage/music` as `/data`. Static IP 172.30.1.52. |
 | [`config.yaml`](config.yaml) | `/mnt/storage/music/config/beets/config.yaml` | Day-one config: `copy: yes`, `move: no`. |
 | [`host/crontab.snippet`](host/crontab.snippet) | host crontab | Optional and partly untested. The post recommends importing by hand. |
 
