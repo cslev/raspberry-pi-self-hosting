@@ -12,7 +12,7 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
 |---|---|---|
 | [`docker-compose.yml`](docker-compose.yml) | Portainer stack (or any dir with `docker compose`) | Needs the env vars listed below |
 | [`mpm_prefork.conf`](mpm_prefork.conf) | `/mnt/storage/cloud/nextcloud_data/mpm_prefork.conf` | Must exist as a **file** before the first start |
-| [`nginx/conf.d/nextcloud.conf`](nginx/conf.d/nextcloud.conf) | Part 16's `conf.d` directory | Only if you use NGINX instead of the tunnel |
+| [`nginx/conf.d/nextcloud.conf`](nginx/conf.d/nextcloud.conf) | Part 16's `conf.d` directory | Only if you use NGINX instead of the tunnel. Includes Part 16's `bot-defense.inc` (copy it and the two maps in its `nginx.conf` too), but never `bot-defense-php.inc`, because Nextcloud serves `.php` URLs. |
 | [`host/crontab.snippet`](host/crontab.snippet) | root's crontab | Runs `cron.php` every 5 minutes |
 
 ## Prerequisites

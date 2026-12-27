@@ -39,7 +39,7 @@
    docker exec navidrome navidrome user list
    ```
 5. Add the two lines from `nginx/nginx.conf.snippet` to the `http {}` block of `nginx.conf`. Copy `nginx/conf.d/music.conf` into `conf.d` and replace `music.yourdomain.tld`.
-   - The vhost includes `/etc/nginx/conf.d/bot-defense.inc`, which no post in the series defines. Create your own, or remove that line.
+   - The vhost includes `bot-defense.inc` and `bot-defense-php.inc`, the scanner filter from Part 16's "Bot defense" section. Copy both from [Part 16's `conf.d`](../part-16-nginx-remote-access/config/nginx/conf.d/), and make sure your `nginx.conf` has the two bot-defense `map` blocks from [Part 16's `nginx.conf`](../part-16-nginx-remote-access/config/nginx/nginx.conf), or remove the include lines.
    - Then run `docker exec nginx nginx -t && docker exec nginx nginx -s reload`.
 6. Test with `curl -s "https://music.yourdomain.tld/rest/ping?v=1.16.1&c=check&f=json"`. A `"status":"failed"` reply with `missing parameter: 'u'` means the whole path works. Then sign in to the web UI or a Subsonic client (the post uses nori, and JellyBox as the store-installable fallback) with the ordinary account.
 7. Copy `/mnt/storage/music/config/navidrome/backup` off the Pi from time to time. To make a backup on demand: `docker exec navidrome navidrome backup create`.

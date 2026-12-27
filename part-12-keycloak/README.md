@@ -11,7 +11,7 @@ Keycloak (pinned to 26.0.7) as the identity provider for the whole stack, using 
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
 | [`docker-compose.yml`](docker-compose.yml) | Portainer stack `keycloak` | Final production state (bootstrap admin removed, volume on, `command: start`) |
-| [`nginx/conf.d/keycloak.conf`](nginx/conf.d/keycloak.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/keycloak.conf` | Only if you use the NGINX reverse proxy from Part 16 |
+| [`nginx/conf.d/keycloak.conf`](nginx/conf.d/keycloak.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/keycloak.conf` | Only if you use the NGINX reverse proxy from Part 16. Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too). |
 
 ## Prerequisites
 - [Part 2](../part-02-docker-portainer/): Docker, Portainer and the external `pi_docker_network`.

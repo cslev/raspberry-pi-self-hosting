@@ -11,7 +11,7 @@ The optional Ferdium sync server (`ferdium/ferdium-server`), so the Ferdium desk
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
 | [`docker-compose.yml`](docker-compose.yml) | your Ferdium stack dir (the post doesn't name one) | Data and recipes are bind-mounted from `/mnt/storage/docker/ferdium-server/`. Registration is shown in its final state, `"false"`; see Configure. |
-| [`nginx/conf.d/ferdium.conf`](nginx/conf.d/ferdium.conf) | nginx `conf.d` from Part 16 (`/mnt/storage/docker/nginx/config/nginx/conf.d/`) | The post appends this block to the Part 16 subdomains config. A separate `.conf` file works too, since `nginx.conf` includes `conf.d/*.conf`. |
+| [`nginx/conf.d/ferdium.conf`](nginx/conf.d/ferdium.conf) | nginx `conf.d` from Part 16 (`/mnt/storage/docker/nginx/config/nginx/conf.d/`) | The post appends this block to the Part 16 subdomains config. A separate `.conf` file works too, since `nginx.conf` includes `conf.d/*.conf`. Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too). |
 
 ## Prerequisites
 - [Part 1](../part-01-hardware-encrypted-storage/): the LUKS-encrypted SSD, which holds `/mnt/storage/docker/ferdium-server/`. The server stores password hashes and JWT signing keys there.

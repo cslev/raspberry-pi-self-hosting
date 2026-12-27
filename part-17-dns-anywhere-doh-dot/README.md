@@ -13,7 +13,7 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 | [docker-compose.yml](docker-compose.yml) | `dns` stack in Portainer | Full stack: dnscrypt-proxy, Pi-hole, dnsdist (`172.30.1.5`) |
 | [dnsdist/dnsdist.conf](dnsdist/dnsdist.conf) | `/mnt/storage/docker/dns/dnsdist/dnsdist.conf` | DoH on `:8053` (h2o), plain DNS on `:5300`, ECS `/32` |
 | [pihole/dnsmasq/99-strip-ecs.conf](pihole/dnsmasq/99-strip-ecs.conf) | `/mnt/storage/docker/dns/pihole/dnsmasq/99-strip-ecs.conf` | `strip-subnet`, `strip-mac` |
-| [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.tld`) and DoH (`dns.yourdomain.tld`) |
+| [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.tld`) and DoH (`dns.yourdomain.tld`). Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too). |
 | [nginx/stream.d/dot.conf](nginx/stream.d/dot.conf) | `/mnt/storage/docker/nginx/config/nginx/stream.d/dot.conf` | DoT listener on 853 -> `172.30.1.5:5300` |
 
 ## Prerequisites
@@ -50,5 +50,5 @@ addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
 **[Part 3](../part-03-pihole-dnscrypt/) `docker-compose.yml`** is replaced by the one in this directory. Differences for Pi-hole: environment adds `DNSSEC`, `VIRTUAL_HOST`, `FTLCONF_webserver_domain`, `FTLCONF_webserver_port: "80"`, `HOSTNAME`, `FTLCONF_dns_EDNS0ECS: "true"`, `FTLCONF_misc_etc_dnsmasq_d: "true"`; `cap_add` is `NET_ADMIN` + `SYS_NICE`; container `dns:` is `9.9.9.9`/`1.1.1.1` (not itself); the `/etc/localtime` mount is dropped. A new `dnsdist` service is added. dnscrypt-proxy is unchanged.
 
 **[Part 16](../part-16-nginx-remote-access/)**: already merged there, each line marked `# Part 17`:
-- `config/nginx/nginx.conf`: the `doh_limit` zone inside `http {}` and the `stream { ... }` block for DoT.
+- `config/nginx/nginx.conf`: the `dns_limit` zone inside `http {}` and the `stream { ... }` block for DoT.
 - `docker-compose.yml`: port `853:853`, plus the `stream.d/` mount. The post doesn't show the mount, but without it the `include` matches nothing and port 853 stays closed. Copy [`nginx/stream.d/dot.conf`](nginx/stream.d/dot.conf) into `/mnt/storage/docker/nginx/config/nginx/stream.d/`.
