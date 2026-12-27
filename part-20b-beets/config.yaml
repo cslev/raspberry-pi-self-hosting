@@ -42,3 +42,6 @@ replaygain:
 edit:
   itemfields: track title artist album genres year
   albumfields: album albumartist
+
+musicbrainz:
+  genres: yes
