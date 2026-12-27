@@ -54,6 +54,38 @@ Every config file starts with a comment naming its part, the blog post, and, whe
 - **DNS stack.** [Part 17](part-17-dns-anywhere-doh-dot/) replaces [Part 3](part-03-pihole-dnscrypt/)'s compose file. Run one or the other, not both (same container names).
 - **NGINX.** [Part 16](part-16-nginx-remote-access/) owns the NGINX stack and main config. Other parts ship only their vhost file. Part 16's `nginx.conf` already holds the rate-limit zones those vhosts need.
 
+## IP plan
+
+Static addresses on `pi_docker_network` (`172.30.1.0/24`), as set by the `ipv4_address` lines in the compose files. The same IPs also appear in NGINX `proxy_pass` lines and a few app configs, so change them everywhere if you change one. When adding a service, pick an address not listed here.
+
+| IP | Container | Part |
+|---|---|---|
+| `172.30.1.1` | the Pi itself (network gateway); Home Assistant runs with host networking and is reached here | [8](part-08-home-assistant/) |
+| `172.30.1.3` | `pihole` (also `192.168.22.252` on the LAN) | [3](part-03-pihole-dnscrypt/), [17](part-17-dns-anywhere-doh-dot/) |
+| `172.30.1.4` | `dnscrypt-proxy` | [3](part-03-pihole-dnscrypt/), [17](part-17-dns-anywhere-doh-dot/) |
+| `172.30.1.5` | `dnsdist` | [17](part-17-dns-anywhere-doh-dot/) |
+| `172.30.1.6` | `vaultwarden` | [5](part-05-vaultwarden/) |
+| `172.30.1.9` | `torrent` (Transmission) | [7](part-07-transmission-vpn/) |
+| `172.30.1.10` | `nextcloud` | [6](part-06-nextcloud/) |
+| `172.30.1.11` | `db` (MariaDB) | [6](part-06-nextcloud/) |
+| `172.30.1.12` | `redis` | [6](part-06-nextcloud/) |
+| `172.30.1.15` | `gotify` | [9](part-09-gotify/) |
+| `172.30.1.17` | `outline` | [13](part-13-outline/) |
+| `172.30.1.18` | `postgres` | [13](part-13-outline/) |
+| `172.30.1.20` | `grafana` | [10](part-10-monitoring-grafana-prometheus/) |
+| `172.30.1.21` | `smartctl-exporter` | [10](part-10-monitoring-grafana-prometheus/) |
+| `172.30.1.22` | `prometheus` | [10](part-10-monitoring-grafana-prometheus/) |
+| `172.30.1.23` | `synapse` | [14](part-14-matrix-synapse/) |
+| `172.30.1.24` | `cadvisor` | [15](part-15-cadvisor/) |
+| `172.30.1.30` | `keycloak` | [12](part-12-keycloak/) |
+| `172.30.1.31` | `ferdium-server` | [18](part-18-ferdium/) |
+| `172.30.1.50` | `navidrome` | [20/C](part-20c-navidrome/) |
+| `172.30.1.51` | `metube` | [20/A](part-20a-metube/) |
+| `172.30.1.52` | `beets` | [20/B](part-20b-beets/), [20/C](part-20c-navidrome/) |
+| `172.30.1.250` | `portainer` | [2](part-02-docker-portainer/) |
+| `172.30.1.251` | `nginx` | [16](part-16-nginx-remote-access/) |
+| `172.30.1.254` | `cloudflared` | [4](part-04-cloudflare-tunnel-ssh/) |
+
 ## Deploying
 
 The posts deploy stacks through Portainer, but every compose file also works without it:
