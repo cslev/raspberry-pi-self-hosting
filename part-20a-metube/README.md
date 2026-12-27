@@ -14,7 +14,7 @@ The appendix covers MeTube, a yt-dlp web UI, published behind nginx with a requi
 | --- | --- | --- |
 | [`licenses/TEMPLATE.txt`](licenses/TEMPLATE.txt) | `/mnt/storage/music/licenses/` | Template for the one text file per release that records where it came from and under what license. |
 | [`docker-compose.yml`](docker-compose.yml) | your MeTube stack dir (the post doesn't name one) | Appendix only. Downloads go to `/mnt/storage/music/temp/ytm`. |
-| [`nginx/conf.d/metube.conf`](nginx/conf.d/metube.conf) | nginx `conf.d/metube.conf` (Part 16: `/docker/nginx/config/nginx/conf.d/`) | Appendix only. Enforces `ssl_verify_client on`. |
+| [`nginx/conf.d/metube.conf`](nginx/conf.d/metube.conf) | nginx `conf.d/metube.conf` (Part 16: `/mnt/storage/docker/nginx/config/nginx/conf.d/`) | Appendix only. Enforces `ssl_verify_client on`. |
 | [`nginx/nginx.conf.snippet`](nginx/nginx.conf.snippet) | inside `http {}` of the shared `nginx.conf` from Part 16 | The `metube` rate-limit zone. |
 
 ## Prerequisites

@@ -58,9 +58,9 @@ services:
 
     volumes:
       # SQLite DB + JWT key material live here. Back this up.
-      - /docker/ferdium-server/data:/data
+      - /mnt/storage/docker/ferdium-server/data:/data
       # Locally hosted recipes (the ones served when CONNECT_WITH_FRANZ=false)
-      - /docker/ferdium-server/recipes:/app/build/recipes
+      - /mnt/storage/docker/ferdium-server/recipes:/app/build/recipes
     networks:
       pi_docker_network:
         ipv4_address: 172.30.1.31

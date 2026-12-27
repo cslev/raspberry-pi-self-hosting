@@ -11,7 +11,7 @@
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
 | [`docker-compose.yml`](docker-compose.yml) | your Navidrome stack dir (the post doesn't name one) | Runs as `user: "1000:1000"`. Static IP 172.30.1.50, port 4533. |
-| [`nginx/conf.d/music.conf`](nginx/conf.d/music.conf) | nginx `conf.d/music.conf` (Part 16: `/docker/nginx/config/nginx/conf.d/`) | Limits concurrent connections in general and the request rate only on `/share/`. |
+| [`nginx/conf.d/music.conf`](nginx/conf.d/music.conf) | nginx `conf.d/music.conf` (Part 16: `/mnt/storage/docker/nginx/config/nginx/conf.d/`) | Limits concurrent connections in general and the request rate only on `/share/`. |
 | [`nginx/nginx.conf.snippet`](nginx/nginx.conf.snippet) | inside `http {}` of the shared `nginx.conf` from Part 16 | The `navidrome_conn` and `navidrome_share` zones. |
 
 ## Prerequisites

@@ -11,7 +11,7 @@ Outline, a self-hosted Notion alternative, with its own Postgres 15 database and
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
 | [`docker-compose.yml`](docker-compose.yml) | Portainer stack `outline` | Data under `/mnt/storage/docker/outline/` |
-| [`nginx/conf.d/outline.conf`](nginx/conf.d/outline.conf) | `/docker/nginx/config/nginx/conf.d/outline.conf` | Only if you use the NGINX reverse proxy from Part 16 |
+| [`nginx/conf.d/outline.conf`](nginx/conf.d/outline.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/outline.conf` | Only if you use the NGINX reverse proxy from Part 16 |
 
 ## Prerequisites
 - [Part 2](../part-02-docker-portainer/): Docker, Portainer and the external `pi_docker_network`.

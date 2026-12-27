@@ -13,8 +13,8 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 | [docker-compose.yml](docker-compose.yml) | `dns` stack in Portainer | Full stack: dnscrypt-proxy, Pi-hole, dnsdist (`172.30.1.5`) |
 | [dnsdist/dnsdist.conf](dnsdist/dnsdist.conf) | `/mnt/storage/docker/dns/dnsdist/dnsdist.conf` | DoH on `:8053` (h2o), plain DNS on `:5300`, ECS `/32` |
 | [pihole/dnsmasq/99-strip-ecs.conf](pihole/dnsmasq/99-strip-ecs.conf) | `/mnt/storage/docker/dns/pihole/dnsmasq/99-strip-ecs.conf` | `strip-subnet`, `strip-mac` |
-| [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.tld`) and DoH (`dns.yourdomain.tld`) |
-| [nginx/stream.d/dot.conf](nginx/stream.d/dot.conf) | `/docker/nginx/config/nginx/stream.d/dot.conf` | DoT listener on 853 -> `172.30.1.5:5300` |
+| [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.tld`) and DoH (`dns.yourdomain.tld`) |
+| [nginx/stream.d/dot.conf](nginx/stream.d/dot.conf) | `/mnt/storage/docker/nginx/config/nginx/stream.d/dot.conf` | DoT listener on 853 -> `172.30.1.5:5300` |
 
 ## Prerequisites
 - [Part 3](../part-03-pihole-dnscrypt/): the `dns` stack, `dnscrypt-proxy` config, and the external `priv_lan` macvlan network (Pi-hole keeps `192.168.22.252` on the LAN).
@@ -24,7 +24,7 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 ## Configure
 1. Replace `yourdomain.tld` in all files and `CHANGE_ME` (Pi-hole password) in the compose file. In `dot.conf`, the cert path must match the Let's Encrypt directory mounted in the Part 16 compose.
 2. Copy `dnsdist.conf` and `99-strip-ecs.conf` to the paths above.
-3. Apply the NGINX changes listed under "Changes to earlier parts" below, copy `pihole.conf` into `conf.d/` and `dot.conf` into a new `stream.d/` directory, then recreate the NGINX container (`cd /docker/nginx && sudo docker compose up -d`).
+3. Apply the NGINX changes listed under "Changes to earlier parts" below, copy `pihole.conf` into `conf.d/` and `dot.conf` into a new `stream.d/` directory, then recreate the NGINX container (`cd /mnt/storage/docker/nginx && sudo docker compose up -d`).
 4. Open DoT in the firewall: `sudo ufw allow 853/tcp comment "DNS over TLS"`. If you are behind a router, also forward TCP 853 to the Pi (same as the Part 16 rules; not spelled out in the post).
 5. Add Namecheap `CNAME` records for `pihole` and `dns`, like in Part 16.
 6. Update and redeploy the `dns` stack in Portainer with this `docker-compose.yml`.
@@ -51,4 +51,4 @@ addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
 
 **[Part 16](../part-16-nginx-remote-access/)**: already merged there, each line marked `# Part 17`:
 - `config/nginx/nginx.conf`: the `doh_limit` zone inside `http {}` and the `stream { ... }` block for DoT.
-- `docker-compose.yml`: port `853:853`, plus the `stream.d/` mount. The post doesn't show the mount, but without it the `include` matches nothing and port 853 stays closed. Copy [`nginx/stream.d/dot.conf`](nginx/stream.d/dot.conf) into `/docker/nginx/config/nginx/stream.d/`.
+- `docker-compose.yml`: port `853:853`, plus the `stream.d/` mount. The post doesn't show the mount, but without it the `include` matches nothing and port 853 stays closed. Copy [`nginx/stream.d/dot.conf`](nginx/stream.d/dot.conf) into `/mnt/storage/docker/nginx/config/nginx/stream.d/`.
