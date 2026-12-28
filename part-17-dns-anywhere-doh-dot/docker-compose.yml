@@ -67,11 +67,14 @@ services:
 
   # ── dnsdist ────────────────────────────────────────────────────────────────
   # DoH/DoT frontend — new in this part.
-  # Accepts plain HTTP DoH on :8053 (nginx proxies HTTPS to it).
+  # Accepts cleartext HTTP/2 DoH on :8053 (nginx terminates HTTPS and
+  # forwards it via grpc_pass).
   # Accepts plain DNS on :5300 (nginx stream proxies DoT/TLS to it).
   # Forwards all queries to Pi-hole on 172.30.1.3:53.
+  # Each release train has its own repo (dnsdist-20, dnsdist-21, ...);
+  # :latest only follows the train, moving to the next one is manual.
   dnsdist:
-    image: powerdns/dnsdist-19:latest
+    image: powerdns/dnsdist-21:latest
     container_name: dnsdist
     restart: unless-stopped
     volumes:

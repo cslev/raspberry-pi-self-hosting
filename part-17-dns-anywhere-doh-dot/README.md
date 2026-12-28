@@ -11,7 +11,7 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 | File | Goes to (on the Pi) | Notes |
 |------|---------------------|-------|
 | [docker-compose.yml](docker-compose.yml) | `dns` stack in Portainer | Full stack: dnscrypt-proxy, Pi-hole, dnsdist (`172.30.1.5`) |
-| [dnsdist/dnsdist.conf](dnsdist/dnsdist.conf) | `/mnt/storage/docker/dns/dnsdist/dnsdist.conf` | DoH on `:8053` (h2o), plain DNS on `:5300`, ECS `/32` |
+| [dnsdist/dnsdist.conf](dnsdist/dnsdist.conf) | `/mnt/storage/docker/dns/dnsdist/dnsdist.conf` | DoH on `:8053` (nghttp2, cleartext HTTP/2, reached by nginx via `grpc_pass`), plain DNS on `:5300`, ECS `/32` |
 | [pihole/dnsmasq/99-strip-ecs.conf](pihole/dnsmasq/99-strip-ecs.conf) | `/mnt/storage/docker/dns/pihole/dnsmasq/99-strip-ecs.conf` | `strip-subnet`, `strip-mac` |
 | [nginx/conf.d/pihole.conf](nginx/conf.d/pihole.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/pihole.conf` | Pi-hole UI/API (`pihole.yourdomain.tld`) and DoH (`dns.yourdomain.tld`). Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too). |
 | [nginx/stream.d/dot.conf](nginx/stream.d/dot.conf) | `/mnt/storage/docker/nginx/config/nginx/stream.d/dot.conf` | DoT listener on 853 -> `172.30.1.5:5300` |
@@ -28,11 +28,11 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 4. Forward TCP 853 on your router to the Pi, like 80 and 443 in Part 16. No firewall rule is needed on the Pi: Docker publishes the port, and Part 16's blocklist rules in `DOCKER-USER` already cover it.
 5. Add Namecheap `CNAME` records for `pihole` and `dns`, like in Part 16.
 6. Update and redeploy the `dns` stack in Portainer with this `docker-compose.yml`.
-7. Test (commands in the post): `dig @172.30.1.3` (internal), `curl --http1.1` against `http://172.30.1.5:8053/dns-query` (dnsdist directly), `dig +https=/dns-query @dns.yourdomain.tld` (DoH), `dig +tls @dns.yourdomain.tld` (DoT), `openssl s_client -connect dns.yourdomain.tld:853`. With ECS working, `docker exec pihole tail /var/log/pihole/FTL.log | grep -i ecs` shows `CLIENT SUBNET: x.x.x.x/32 - OK`.
+7. Test (commands in the post): `dig @172.30.1.3` (internal), `curl --http2-prior-knowledge` against `http://172.30.1.5:8053/dns-query` (dnsdist directly), `dig +https=/dns-query @dns.yourdomain.tld` (DoH), `dig +tls @dns.yourdomain.tld` (DoT), `openssl s_client -connect dns.yourdomain.tld:853`. With ECS working, `docker exec pihole tail /var/log/pihole/FTL.log | grep -i ecs` shows `CLIENT SUBNET: x.x.x.x/32 - OK`.
 8. Clients: browsers use `https://dns.yourdomain.tld/dns-query` as a custom secure DNS provider; Android Private DNS uses just `dns.yourdomain.tld` (DoT). For captive portals on Android, use RethinkDNS and bypass `captive.apple.com`, `connectivitycheck.gstatic.com`, `connectivitycheck.android.com`, `detectportal.firefox.com`, `www.msftconnecttest.com`, `nmcheck.gnome.org`.
 
 ### Variant: still on Cloudflare Tunnel (Part 4)
-The post's appendix keeps the same `dnsdist.conf` and only adjusts the DoH listener (cloudflared also speaks HTTP/1.1 to its origin):
+The post's appendix keeps the same `dnsdist.conf` and only adjusts the DoH listener. cloudflared speaks HTTP/1.1 to its origin, hence h2o:
 
 ```lua
 addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
@@ -45,6 +45,8 @@ addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
     },
 })
 ```
+
+h2o only exists in the `powerdns/dnsdist-19` image, which is end-of-life (no security updates since 21 July 2026); 2.0 images ship without it and 2.1 removed it. On dnsdist 2.x, either put an nginx between cloudflared and dnsdist and reuse the `grpc_pass` location from `pihole.conf`, or use cloudflared's `http2Origin` (needs an HTTPS origin, so a cert on the dnsdist DoH listener). Neither is tested behind a tunnel.
 
 ## Changes to earlier parts
 **[Part 3](../part-03-pihole-dnscrypt/) `docker-compose.yml`** is replaced by the one in this directory. Differences for Pi-hole: environment adds `DNSSEC`, `VIRTUAL_HOST`, `FTLCONF_webserver_domain`, `FTLCONF_webserver_port: "80"`, `HOSTNAME`, `FTLCONF_dns_EDNS0ECS: "true"`, `FTLCONF_misc_etc_dnsmasq_d: "true"`; `cap_add` is `NET_ADMIN` + `SYS_NICE`; container `dns:` is `9.9.9.9`/`1.1.1.1` (not itself); the `/etc/localtime` mount is dropped. A new `dnsdist` service is added. dnscrypt-proxy is unchanged.
