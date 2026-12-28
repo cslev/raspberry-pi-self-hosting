@@ -1,10 +1,11 @@
 # Part 2 — Portainer
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-2/
+# On the Pi: /mnt/storage/docker/portainer/docker-compose.yml
 services:
   portainer:
     container_name: portainer
     restart: always
-    image: cr.portainer.io/portainer/portainer-ce:latest
+    image: portainer/portainer-ce:lts
     hostname: portainer
 
     volumes:
