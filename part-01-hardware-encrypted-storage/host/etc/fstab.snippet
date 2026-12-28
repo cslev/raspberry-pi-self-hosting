@@ -5,10 +5,12 @@
 # USB key holding the LUKS key file (get the PARTUUID from: blkid /dev/sda1)
 PARTUUID=8e9e1b33-01 /mnt/usbkey ext4 defaults,nofail 0 0
 
-# The decrypted SSD (unlocked at boot by /etc/crypttab, mounted here)
-/dev/mapper/crypt_2TB  /mnt/storage  ext4  defaults,noatime  0  2
+# The decrypted SSD (unlocked at boot by /etc/crypttab, mounted here).
+# noexec: nothing on the drive (downloads, uploads, container data) can be started as a program.
+# Scripts still run via their interpreter (bash script.sh), but not as ./script.sh or from cron.
+/dev/mapper/crypt_2TB  /mnt/storage  ext4  defaults,noatime,noexec  0  2
 
-# Bonus Round II: move write-heavy paths onto the encrypted SSD
+# Bonus Round II: move write-heavy paths onto the encrypted SSD (they inherit noexec, fine for caches and logs)
 /mnt/storage/pi-home-cache  /home/pi/.cache  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0
 /mnt/storage/pi-var-log  /var/log  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0
 /mnt/storage/pi-apt-cache  /var/cache/apt  none  bind,nofail,x-systemd.requires-mounts-for=/mnt/storage  0  0

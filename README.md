@@ -25,7 +25,7 @@ These are the **example setups from the posts**, not a dump of a live system. Do
 | 13 | [part-13-outline](part-13-outline/) | Outline notes/wiki |
 | 14 | [part-14-matrix-synapse](part-14-matrix-synapse/) | Matrix Synapse chat server |
 | 15 | [part-15-cadvisor](part-15-cadvisor/) | cAdvisor container metrics |
-| 16 | [part-16-nginx-remote-access](part-16-nginx-remote-access/) | NGINX reverse proxy, DDNS, wildcard certs, mTLS, UFW + ipset blocklists |
+| 16 | [part-16-nginx-remote-access](part-16-nginx-remote-access/) | NGINX reverse proxy, DDNS, wildcard certs, mTLS, ipset blocklists in the firewall |
 | 17 | [part-17-dns-anywhere-doh-dot](part-17-dns-anywhere-doh-dot/) | DoH/DoT with dnsdist in front of Pi-hole |
 | 18 | [part-18-ferdium](part-18-ferdium/) | Ferdium server (messenger hub) |
 | 19 | [part-19-wildcard-certs-acme-dns](part-19-wildcard-certs-acme-dns/) | Automatic wildcard certificate renewal with acme.sh + acme-dns |

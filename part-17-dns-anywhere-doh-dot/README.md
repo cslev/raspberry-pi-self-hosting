@@ -18,14 +18,14 @@ Makes the Part 3 Pi-hole + DNSCrypt-Proxy resolver usable from anywhere over enc
 
 ## Prerequisites
 - [Part 3](../part-03-pihole-dnscrypt/): the `dns` stack, `dnscrypt-proxy` config, and the external `priv_lan` macvlan network (Pi-hole keeps `192.168.22.252` on the LAN).
-- [Part 16](../part-16-nginx-remote-access/): the NGINX container, `ssl.conf`/`proxy.conf`, the wildcard Let's Encrypt cert, UFW, and Namecheap DNS.
+- [Part 16](../part-16-nginx-remote-access/): the NGINX container, `ssl.conf`/`proxy.conf`, the wildcard Let's Encrypt cert, the ipset blocklists, and Namecheap DNS.
 - [Part 2](../part-02-docker-portainer/): the external `pi_docker_network`.
 
 ## Configure
 1. Replace `yourdomain.tld` in all files and `CHANGE_ME` (Pi-hole password) in the compose file. In `dot.conf`, the cert path must match the Let's Encrypt directory mounted in the Part 16 compose.
 2. Copy `dnsdist.conf` and `99-strip-ecs.conf` to the paths above.
 3. Apply the NGINX changes listed under "Changes to earlier parts" below, copy `pihole.conf` into `conf.d/` and `dot.conf` into a new `stream.d/` directory, then recreate the NGINX container (`cd /mnt/storage/docker/nginx && sudo docker compose up -d`).
-4. Open DoT in the firewall: `sudo ufw allow 853/tcp comment "DNS over TLS"`. If you are behind a router, also forward TCP 853 to the Pi (same as the Part 16 rules; not spelled out in the post).
+4. Forward TCP 853 on your router to the Pi, like 80 and 443 in Part 16. No firewall rule is needed on the Pi: Docker publishes the port, and Part 16's blocklist rules in `DOCKER-USER` already cover it.
 5. Add Namecheap `CNAME` records for `pihole` and `dns`, like in Part 16.
 6. Update and redeploy the `dns` stack in Portainer with this `docker-compose.yml`.
 7. Test (commands in the post): `dig @172.30.1.3` (internal), `curl --http1.1` against `http://172.30.1.5:8053/dns-query` (dnsdist directly), `dig +https=/dns-query @dns.yourdomain.tld` (DoH), `dig +tls @dns.yourdomain.tld` (DoT), `openssl s_client -connect dns.yourdomain.tld:853`. With ECS working, `docker exec pihole tail /var/log/pihole/FTL.log | grep -i ecs` shows `CLIENT SUBNET: x.x.x.x/32 - OK`.

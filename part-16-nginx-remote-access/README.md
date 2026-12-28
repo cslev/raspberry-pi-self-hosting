@@ -1,11 +1,11 @@
-# Part 16 — NGINX reverse proxy, DDNS, Let's Encrypt wildcard cert, UFW blocklists and mTLS
+# Part 16 — NGINX reverse proxy, DDNS, Let's Encrypt wildcard cert, IP blocklists and mTLS
 
 ![No tunnel, no middleman. Just my own front door.](hero.webp)
 
 > Blog post: [Part 16 — How I Run My Entire Digital Life on a Raspberry Pi: True Remote Access Freedom via Battle-Tested NGINX and No External Gatekeepers](https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/)
 
 ## What this sets up
-Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router port forwarding, `ddclient` keeping a Namecheap DDNS record pointed at your public IP, a Let's Encrypt wildcard certificate obtained via the DNS challenge, and an NGINX container acting as the TLS-terminating reverse proxy (hardened TLS settings, security headers, rate limiting). The host is hardened with UFW plus community IP blocklists (ipset), and a self-signed CA adds mutual TLS (client certificates) per service.
+Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router port forwarding, `ddclient` keeping a Namecheap DDNS record pointed at your public IP, a Let's Encrypt wildcard certificate obtained via the DNS challenge, and an NGINX container acting as the TLS-terminating reverse proxy (hardened TLS settings, security headers, rate limiting). Community IP blocklists (ipset) are dropped by `iptables` rules in `INPUT` and `DOCKER-USER`, so they also cover the Docker-published ports, and a self-signed CA adds mutual TLS (client certificates) per service.
 
 ## Files
 | File | Goes to (on the Pi) | Notes |
@@ -19,11 +19,8 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 | [config/nginx/conf.d/bot-defense-php.inc](config/nginx/conf.d/bot-defense-php.inc) | `/mnt/storage/docker/nginx/config/nginx/conf.d/bot-defense-php.inc` | Returns 444 to any `.php` request (`$bot_probe_php` map). Never include it on Nextcloud |
 | [html/robots.txt](html/robots.txt) | `/mnt/storage/docker/nginx/html/robots.txt` | Disallow all crawlers |
 | [host/etc/ddclient.conf](host/etc/ddclient.conf) | `/etc/ddclient.conf` | Namecheap DDNS client |
-| [host/etc/ufw/before.rules.snippet](host/etc/ufw/before.rules.snippet) | merge into `/etc/ufw/before.rules` | ipset DROP rules and ping drop |
-| [host/etc/systemd/system/restore-ipset.service](host/etc/systemd/system/restore-ipset.service) | `/etc/systemd/system/restore-ipset.service` | Restores ipsets before UFW at boot |
-| [host/crontab.snippet](host/crontab.snippet) | root crontab (`sudo crontab -e`) | Daily blocklist refresh |
 
-`ssl-dhparams.pem` and the mTLS certificates in `/mnt/storage/docker/nginx/certs/` are generated on the Pi (see below) and are not part of this repo.
+`ssl-dhparams.pem` and the mTLS certificates in `/mnt/storage/docker/nginx/certs/` are generated on the Pi (see below) and are not part of this repo. Neither are the firewall blocklists: the scripts from [cslev/ipsets_to_block](https://github.com/cslev/ipsets_to_block) install their own cron jobs, systemd units and rules (step 11).
 
 ## Prerequisites
 - [Part 2](../part-02-docker-portainer/): Docker and the external `pi_docker_network` (NGINX gets `172.30.1.251`; Portainer is at `172.30.1.250:9000`).
@@ -41,10 +38,10 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 8. mTLS with `openssl` (see the post for full commands): self-signed CA `ca.key`/`ca.crt` (`CN=my-ca`, 1096 days); server key/CSR (`CN=my-pi`) signed by the CA; a client key/CSR (`CN=my-pi-client`) signed by the CA; export `client.p12` (`openssl pkcs12 -export -out client.p12 -inkey client.key -in client.crt -certfile ca.crt`) and import it into your browser/phone. `chmod 600` the keys.
 9. `cd /mnt/storage/docker/nginx && sudo docker compose up -d`.
 10. For each service, add a `CNAME` at Namecheap (e.g. `portainer` -> `server.yourdomain.tld`) and a matching `conf.d/<service>.conf` modelled on `portainer.conf`. Include `bot-defense.inc` in every vhost, and `bot-defense-php.inc` in every vhost except Nextcloud's.
-11. Firewall: `sudo apt install ufw ipset`, `sudo ufw allow 22/tcp` (before enabling, so SSH stays reachable), enable UFW, clone [cslev/ipsets_to_block](https://github.com/cslev/ipsets_to_block) into `/mnt/storage/docker` (the path `host/crontab.snippet` uses) and run `update_spamhaus_drop.sh`, `update_sans_dshield.sh`, `update_blocklist_de.sh` once. Merge `host/etc/ufw/before.rules.snippet` into `/etc/ufw/before.rules`, then `sudo ufw reload`.
-12. Default policy and open ports: `ufw default deny incoming`, `ufw default allow outgoing`, allow `22/tcp` (the port `sshd` listens on, not the router's external SSH port), `80/tcp`, `443/tcp`, `from 127.0.0.1 to any port 6000:6010 proto tcp` (X11 over SSH), `in on lo` and `out on lo`.
-13. Add `host/crontab.snippet` to root's crontab (adjust the script path).
-14. Make the ipsets survive reboots: `sudo ipset save -file /etc/ufw/rules.v4.ipsets`, install `restore-ipset.service`, `sudo systemctl enable restore-ipset.service`.
+11. Firewall blocklists: clone [cslev/ipsets_to_block](https://github.com/cslev/ipsets_to_block) into `/opt/ipsets_to_block`, not `/mnt/storage` (the scripts call each other and cron calls them, which fails on a `noexec` mount). Then run its numbered scripts in order as root: `0_bootstrap.sh`, the three `1_update_*.sh`, `2_setup_cron.sh` (nightly refresh in `/etc/crontab`), `3_setup_persistence.sh` (restores the sets at boot) and `4_setup_firewall.sh` (DROP rules in `INPUT` and `DOCKER-USER`, re-applied at boot and on Docker restarts). Check with `sudo iptables -S DOCKER-USER` and `sudo iptables -S INPUT`.
+12. Test from a machine outside your network: add its public IPv4 to a set (`sudo ipset add sans_dshield <TEST-IP>`), then `curl -4 --max-time 10 https://portainer.yourdomain.tld/` from it should time out. Remove it again with `sudo ipset del sans_dshield <TEST-IP>`. The lists are IPv4 only, so IPv6 traffic is not filtered.
+13. Optional: `sudo /usr/local/sbin/ipset_firewall.sh status` shows the drop counters. For logging, add `IPSET_FIREWALL_LOG="yes"` to `/etc/default/ipsets-to-block` and `sudo systemctl restart ipsets-to-block-firewall.service`; drops then show up as `IPSET-<SET>-DROP:` in `journalctl -k` (rate limited).
+14. Ports: behind a router, only the forwarded ports (step 1) reach the Pi, so no host port rules are needed. Docker-published ports skip `INPUT` anyway; publish only what must be reachable.
 
 ## Changes to earlier parts
 - [Part 4](../part-04-cloudflare-tunnel-ssh/): the Cloudflare Tunnel is no longer needed for remote access; the domain's DNS goes back to Namecheap.
