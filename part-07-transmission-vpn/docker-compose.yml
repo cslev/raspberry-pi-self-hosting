@@ -9,6 +9,7 @@ services:
      volumes:
        - '/etc/localtime:/etc/localtime:ro'
        - '/mnt/storage/docker/torrent/:/etc/openvpn/custom/'
+       - '/mnt/storage/docker/torrent/config:/config'
        - '/mnt/storage/data:/data'
      environment:
        - VPN_TYPE=openvpn
