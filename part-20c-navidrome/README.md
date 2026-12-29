@@ -53,7 +53,7 @@
 Optional settings the post mentions (not in the compose file):
 - `ND_COVERARTPRIORITY: "embedded, cover.*, folder.*, front.*, external"`, if you kept `cover.jpg` files and want embedded art to win. Run `navidrome artwork reprocess --all` afterwards.
 - `ND_ENABLEEXTERNALSERVICES: "false"`, which turns off every external lookup at the cost of artist photos and biographies.
-- `ND_LASTFM_APIKEY` and `ND_LASTFM_SECRET`, to use Last.fm as a metadata source.
+- `ND_LASTFM_APIKEY` and `ND_LASTFM_SECRET`, to use Last.fm as a metadata source. Since 1 December 2026 the key's owner needs a paid Last.fm Pro subscription for that.
 - `ssl_verify_client on;` in the vhost, to require client certificates. The post hasn't tested this with Subsonic apps.
 
 ## Changes to earlier parts
