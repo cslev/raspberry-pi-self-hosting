@@ -40,8 +40,9 @@ log_level = 2
 log_file = 'dnscrypt-proxy.log'
 log_file_latest = true
 
-# As of May 2025, the following are not (yet) supported by the containerized
-# dnscrypt-proxy, so comment them out:
+# The example config comes from the master branch and can be ahead of the image.
+# If the container refuses to start because of a key, comment that key out.
+# In May 2025 that was the case for these two (current images know both):
 # http3_probe=false
 
 # go down to the bottom where the [monitoring ui] part is and 

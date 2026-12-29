@@ -49,7 +49,7 @@ addDOHLocal("0.0.0.0:8053", nil, nil, "/dns-query", {
 h2o only exists in the `powerdns/dnsdist-19` image, which is end-of-life (no security updates since 21 July 2026); 2.0 images ship without it and 2.1 removed it. On dnsdist 2.x, either put an nginx between cloudflared and dnsdist and reuse the `grpc_pass` location from `pihole.conf`, or use cloudflared's `http2Origin` (needs an HTTPS origin, so a cert on the dnsdist DoH listener). Neither is tested behind a tunnel.
 
 ## Changes to earlier parts
-**[Part 3](../part-03-pihole-dnscrypt/) `docker-compose.yml`** is replaced by the one in this directory. Differences for Pi-hole: environment adds `DNSSEC`, `VIRTUAL_HOST`, `FTLCONF_webserver_domain`, `FTLCONF_webserver_port: "80"`, `HOSTNAME`, `FTLCONF_dns_EDNS0ECS: "true"`, `FTLCONF_misc_etc_dnsmasq_d: "true"`; `cap_add` is `NET_ADMIN` + `SYS_NICE`; container `dns:` is `9.9.9.9`/`1.1.1.1` (not itself); the `/etc/localtime` mount is dropped. A new `dnsdist` service is added. dnscrypt-proxy is unchanged.
+**[Part 3](../part-03-pihole-dnscrypt/) `docker-compose.yml`** is replaced by the one in this directory. Differences for Pi-hole: environment adds `FTLCONF_webserver_domain`, `FTLCONF_webserver_port: "80"`, `FTLCONF_dns_EDNS0ECS: "true"`, `FTLCONF_misc_etc_dnsmasq_d: "true"`; `cap_add` is `NET_ADMIN` + `SYS_NICE`; container `dns:` is `9.9.9.9`/`1.1.1.1` (not itself); the `/etc/localtime` mount is dropped. A new `dnsdist` service is added. dnscrypt-proxy is unchanged.
 
 **[Part 16](../part-16-nginx-remote-access/)**: already merged there, each line marked `# Part 17`:
 - `config/nginx/nginx.conf`: the `dns_limit` zone inside `http {}` and the `stream { ... }` block for DoT.

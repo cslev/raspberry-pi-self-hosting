@@ -53,10 +53,10 @@ listen_addresses = ['0.0.0.0:53']
 
 **[Part 3](../part-03-pihole-dnscrypt/) DNS stack `docker-compose.yml`**: point Pi-hole's upstream at the new port:
 ```yaml
-- "DNS1=172.30.1.4#53"
+- "FTLCONF_dns_upstreams=172.30.1.4#53"
 ```
 
-**[Part 3](../part-03-pihole-dnscrypt/) `pihole.toml`** (`/mnt/storage/docker/dns/pihole/config/`). Environment variables may not apply to an existing install, so set the upstream here too:
+**[Part 3](../part-03-pihole-dnscrypt/) `pihole.toml`** (`/mnt/storage/docker/dns/pihole/config/`). Only needed if your compose file has no `FTLCONF_dns_upstreams` (for example, it still uses the old `DNS1`, which Pi-hole v6 ignores) and the upstream was set in the UI or this file:
 ```toml
 [dns]
   upstreams = [
