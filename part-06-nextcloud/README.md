@@ -29,7 +29,7 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
 4. Deploy: `docker compose up -d` (or deploy the stack in Portainer). Nextcloud only starts once `db` and `redis` pass their healthchecks; `docker ps` shows them as `healthy`.
    - Upgrading an existing install from an older MariaDB image? Back up `/mnt/storage/cloud/nextcloud_data/db` first. `MARIADB_AUTO_UPGRADE=1` upgrades the data files in place on the first start, and that can't be undone without the backup.
 5. Check the caps took effect: `docker exec nextcloud apache2ctl -M | grep mpm` shows `mpm_prefork_module`, and `docker stats --no-stream nextcloud` shows a `3GiB` limit.
-6. Add a public hostname for `http://172.30.1.10:80` in the Cloudflare tunnel, or drop `nginx/conf.d/nextcloud.conf` into Part 16's `conf.d` (replace `cloud.yourdomain.tld`) and reload NGINX.
+6. Add a published application route for `http://172.30.1.10:80` in the Cloudflare tunnel (tunnel → **Routes** → **Add route**), or drop `nginx/conf.d/nextcloud.conf` into Part 16's `conf.d` (replace `cloud.yourdomain.tld`) and reload NGINX.
 7. Switch Nextcloud to cron mode and install the crontab line as root:
    ```console
    # docker exec --user www-data nextcloud php occ background:cron
@@ -49,4 +49,6 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
 
 Run all `occ` commands as `docker exec --user www-data nextcloud php occ ...`.
 
-Upgrading from `mariadb:11.4`: back up `/mnt/storage/cloud/nextcloud_data/db` first, either set `MARIADB_AUTO_UPGRADE=1` for the first start or run `mariadb-upgrade` in the container afterwards, enable maintenance mode, run `docker compose up -d db`, then disable maintenance mode. `docker compose restart` does not pick up compose changes.
+On the Cloudflare tunnel, desktop client uploads of big files fail with `413 Payload Too Large`: the free plan refuses any request over 100 MB, and the client's largest chunk is about 105 MB by default. Add `maxChunkSize=50000000` under `[General]` in `~/.config/Nextcloud/nextcloud.cfg` and restart the client.
+
+Upgrading from an older MariaDB image (e.g. `11.4` or `11.8`): back up `/mnt/storage/cloud/nextcloud_data/db` first, either set `MARIADB_AUTO_UPGRADE=1` for the first start or run `mariadb-upgrade` in the container afterwards, enable maintenance mode, run `docker compose up -d db`, then disable maintenance mode. `docker compose restart` does not pick up compose changes.
