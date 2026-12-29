@@ -1,0 +1,9 @@
+{
+  "name": "Last 50 added",
+  "comment": "The 50 most recently added songs",
+  "public": true,
+  "all": [{"gt": {"playCount": -1}}],
+  "sort": "dateadded",
+  "order": "desc",
+  "limit": 50
+}

@@ -13,6 +13,7 @@
 | [`docker-compose.yml`](docker-compose.yml) | the `music` stack dir from Part 20/B (replaces its compose file) | The whole `music` stack: Beets from Part 20/B plus Navidrome. Navidrome runs as `user: "1000:1000"`, static IP 172.30.1.50, port 4533. |
 | [`nginx/conf.d/music.conf`](nginx/conf.d/music.conf) | nginx `conf.d/music.conf` (Part 16: `/mnt/storage/docker/nginx/config/nginx/conf.d/`) | Limits concurrent connections in general and the request rate only on `/share/`. |
 | [`nginx/nginx.conf.snippet`](nginx/nginx.conf.snippet) | inside `http {}` of the shared `nginx.conf` from Part 16 | The `navidrome_conn` and `navidrome_share` zones. |
+| [`playlists/recently-added.nsp`](playlists/recently-added.nsp) | `/mnt/storage/music/library/beets/playlists/` | Optional smart playlist with the 50 newest songs. |
 
 ## Prerequisites
 - [Part 20/A](../part-20a-metube/): the `/mnt/storage/music` tree.
@@ -49,6 +50,9 @@
    - Then run `docker exec nginx nginx -t && docker exec nginx nginx -s reload`.
 6. Test with `curl -s "https://music.yourdomain.tld/rest/ping?v=1.16.1&c=check&f=json"`. A `"status":"failed"` reply with `missing parameter: 'u'` means the whole path works. Then sign in to the web UI or a Subsonic client (the post uses nori, and JellyBox as the store-installable fallback) with the ordinary account.
 7. Copy `/mnt/storage/music/config/navidrome/backup` off the Pi from time to time. To make a backup on demand: `docker exec navidrome navidrome backup create`.
+8. Optional: a playlist with the 50 newest songs. Copy `playlists/recently-added.nsp` to `/mnt/storage/music/library/beets/playlists/` and run `docker exec navidrome navidrome scan`.
+   - It stays empty until its owner opens it, and the scan makes the first admin the owner. Sign in to the web UI as the admin and set the playlist's owner to the account you listen with.
+   - Later edits to the file only change the rules. Change the name, comment, owner and visibility in the web UI.
 
 Optional settings the post mentions (not in the compose file):
 - `ND_COVERARTPRIORITY: "embedded, cover.*, folder.*, front.*, external"`, if you kept `cover.jpg` files and want embedded art to win. Run `navidrome artwork reprocess --all` afterwards.
