@@ -22,13 +22,14 @@ Vaultwarden, a lightweight Bitwarden-compatible server, at `172.30.1.6` on `pi_d
   - [Part 16](../part-16-nginx-remote-access/): NGINX, which provides `ssl.conf`, `proxy.conf` and the `mylimit` rate-limit zone used by `vaultwarden.conf`.
 
 ## Configure
-1. In Portainer, create a stack named `vaultwarden` with `docker-compose.yml` and deploy it (or run `docker compose up -d` from the file's directory).
+1. Set `DOMAIN` to your Vaultwarden URL in `docker-compose.yml`, and set `SIGNUPS_ALLOWED=true` for now. In Portainer, create a stack named `vaultwarden` with it and deploy it (or run `docker compose up -d` from the file's directory).
 2. Check that it answers on port 80 from the Pi: `telnet 172.30.1.6 80`. No ports are published on the host.
 3. Expose it, using one of the two options:
-   - Cloudflare Tunnel: add a public hostname (e.g. `vaultwarden.<your domain>`), service type **HTTP**, URL `172.30.1.6:80`. Do not add Access policies; they break Bitwarden clients.
+   - Cloudflare Tunnel: add a published application route (e.g. `vaultwarden.<your domain>`), service type **HTTP**, URL `172.30.1.6:80`. Do not add Access policies; they break Bitwarden clients.
    - NGINX: copy `vaultwarden.conf` into the `conf.d` directory, add the two `limit_req_zone` lines from `nginx.conf.snippet` to `nginx.conf`, and reload NGINX.
 4. Open the domain in a browser and create your account with a strong master password. You can import an export from Bitwarden cloud here.
-5. In the Bitwarden app, switch the server from *bitwarden.com* to **self-hosted** and enter your domain.
+5. Set `SIGNUPS_ALLOWED=false` and `INVITATIONS_ALLOWED=false`, then update the stack. Otherwise anyone who finds the address can register an account on your server. Without `INVITATIONS_ALLOWED=false` (and with no SMTP), the web vault still shows the sign-up form for organization invitees, but refuses everyone else. The admin panel (`/admin`) stays off unless you set `ADMIN_TOKEN`.
+6. In the Bitwarden app, switch the server from *bitwarden.com* to **self-hosted** and enter your domain.
 
 ## Changes to earlier parts
 _Already merged into the earlier part's files, each marked with a `# Part N` comment (where the change is optional, it is left commented out). The snippets below show what the post asks for._

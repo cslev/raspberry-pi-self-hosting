@@ -6,6 +6,14 @@ services:
     restart: unless-stopped
     image: vaultwarden/server:latest
     hostname: vaultwarden
+    environment:
+      # the public URL, needed for passkey/WebAuthn 2FA and the links Vaultwarden generates
+      - DOMAIN=https://vaultwarden.yourdomain.tld
+      # set to true only to create your first account, then back to false
+      - SIGNUPS_ALLOWED=false
+      # hides the sign-up form too; keep it true (default) if you want to invite
+      # people to an organization, who then register through that form
+      - INVITATIONS_ALLOWED=false
     volumes:
       - "/mnt/storage/docker/vaultwarden:/data"
       - "/etc/localtime:/etc/localtime:ro"
