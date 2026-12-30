@@ -1,0 +1,140 @@
+# Part 10 — Alert rules
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-10/
+# On the Pi: /mnt/storage/docker/monitoring/provisioning/alerting/rules.yml
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: pi
+    folder: Pi
+    interval: 1m
+    rules:
+      - uid: pi-cpu
+        title: CPU load
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: 'The CPU has been at {{ printf "%.0f" $values.A.Value }}% for 5 minutes'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                100 - avg(rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [70] }
+
+      - uid: pi-storage
+        title: Storage almost full
+        condition: B
+        for: 10m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: '{{ $labels.mountpoint }} is {{ printf "%.0f" $values.A.Value }}% full'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                100 - 100 * node_filesystem_avail_bytes{mountpoint=~"/|/mnt/storage",fstype!="rootfs"} / node_filesystem_size_bytes
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [90] }
+
+      - uid: pi-temp
+        title: Pi too hot
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: 'The Pi is at {{ printf "%.0f" $values.A.Value }} °C'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                max(node_thermal_zone_temp)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [75] }
+
+      - uid: pi-ssd
+        title: SSD unhealthy
+        condition: B
+        for: 5m
+        noDataState: OK
+        execErrState: OK
+        annotations:
+          summary: '{{ $labels.device }} reports a S.M.A.R.T. problem, check your backups'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                1 - smartctl_device_smart_status
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: gt, params: [0] }
+
+      - uid: pi-exporter
+        title: Exporter down
+        condition: B
+        for: 5m
+        noDataState: Alerting
+        execErrState: Alerting
+        annotations:
+          summary: '{{ $labels.job }} does not answer'
+        data:
+          - refId: A
+            relativeTimeRange: { from: 600, to: 0 }
+            datasourceUid: prometheus
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                min by (job) (up)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions:
+                - evaluator: { type: lt, params: [1] }

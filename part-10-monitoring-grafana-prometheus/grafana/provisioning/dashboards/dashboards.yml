@@ -1,0 +1,11 @@
+# Part 10 — Grafana loads every dashboard .json in this folder
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-10/
+# On the Pi: /mnt/storage/docker/monitoring/provisioning/dashboards/dashboards.yml
+apiVersion: 1
+
+providers:
+  - name: pi
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

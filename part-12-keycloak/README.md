@@ -33,7 +33,7 @@ Keycloak (pinned to 26.0.7) as the identity provider for the whole stack, using 
 6. In the admin console: create the `pi5` realm and a user in it (set a non-temporary password).
 7. Switch to production: in the **master** realm create a permanent `admin` user and give it the `admin` and/or `realm-admin` roles from the `realm-management` client. Delete the bootstrap account, comment the two `KC_BOOTSTRAP_ADMIN_*` lines out again, set `command: start` and redeploy. You now have the file exactly as it is in this repo.
 8. Test the realm user at `https://sso.yourdomain.tld/admin/pi5/console/`.
-9. Register Grafana as a client (OpenID Connect, Client authentication ON, Standard flow ON, valid redirect URI `https://grafana.yourdomain.tld/login/generic-oauth`). Copy the client secret and add the Grafana env vars below.
+9. Register Grafana as a client (OpenID Connect, Client authentication ON, Standard flow ON, valid redirect URI `https://grafana.yourdomain.tld/login/generic_oauth`, with an underscore). Copy the client secret and add the Grafana env vars below.
 10. Register Portainer as a client (Client authentication ON, only Standard flow, redirect URI `https://portainer.yourdomain.tld/*`). In Portainer go to **Settings > Authentication > OAuth > Custom** and set:
     - Authorization URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/auth`
     - Access Token URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/token`
@@ -56,7 +56,7 @@ In `keycloak.conf`, replace `yourdomain.tld` in the `Content-Security-Policy` he
 
 ## Changes to earlier parts
 _Already merged into the earlier part's files, each marked with a `# Part N` comment (where the change is optional, it is left commented out). The snippets below show what the post asks for._
-**[Part 10](../part-10-monitoring-grafana-prometheus/) Grafana**: add these to the Grafana service's `environment:` list, and change the existing `GF_AUTH_DISABLE_LOGIN_FORM=false` to `true`:
+**[Part 10](../part-10-monitoring-grafana-prometheus/) Grafana**: uncomment these in the Grafana service's `environment:` list and replace `your-username` with your Keycloak username (it becomes Grafana admin, everyone else a viewer). Add `GF_AUTH_DISABLE_LOGIN_FORM=true` last, once the Keycloak login works:
 ```yaml
 #keycloak based auth
 - GF_AUTH_GENERIC_OAUTH_ENABLED=true
@@ -66,9 +66,10 @@ _Already merged into the earlier part's files, each marked with a `# Part N` com
 - GF_AUTH_GENERIC_OAUTH_AUTH_URL=https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/auth
 - GF_AUTH_GENERIC_OAUTH_TOKEN_URL=https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/token
 - GF_AUTH_GENERIC_OAUTH_API_URL=https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/userinfo
-- GF_AUTH_GENERIC_OAUTH_SCOPES=openid profile email
+- GF_AUTH_GENERIC_OAUTH_SCOPES=openid profile email offline_access
+- GF_AUTH_GENERIC_OAUTH_USE_REFRESH_TOKEN=true
 - GF_AUTH_GENERIC_OAUTH_ALLOW_SIGN_UP=true
-- GF_SERVER_ROOT_URL=https://grafana.yourdomain.tld
+- GF_AUTH_GENERIC_OAUTH_ROLE_ATTRIBUTE_PATH=preferred_username == 'your-username' && 'Admin' || 'Viewer'
 - GF_AUTH_SIGNOUT_REDIRECT_URL=https://grafana.yourdomain.tld
 - GF_AUTH_DISABLE_LOGIN_FORM=true
 ```

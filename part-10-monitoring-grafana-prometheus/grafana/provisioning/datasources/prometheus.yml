@@ -1,0 +1,14 @@
+# Part 10 — Grafana data source: our Prometheus container
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-10/
+# On the Pi: /mnt/storage/docker/monitoring/provisioning/datasources/prometheus.yml
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://172.30.1.22:9090
+    isDefault: true
+    jsonData:
+      timeInterval: 30s
