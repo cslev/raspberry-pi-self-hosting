@@ -20,4 +20,4 @@ sleep 10s
   --disable-translate \
   --disable-features=Translate,GlobalMediaControls,IsolatedCodeCache \
   --check-for-update-interval=31536000 \
-  http://192.168.22.2:8123
+  http://192.168.22.70:8123

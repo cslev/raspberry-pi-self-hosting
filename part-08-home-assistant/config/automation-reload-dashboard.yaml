@@ -1,0 +1,13 @@
+# Part 8 — Home Assistant (refresh the kiosk after every Home Assistant start)
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-8/
+# In Home Assistant: new automation > Edit in YAML, and paste this
+alias: Kiosk - reload the dashboard after Home Assistant starts
+description: Presses F5 in the kiosk Chromium through the named pipe
+triggers:
+  - trigger: homeassistant
+    event: start
+conditions: []
+actions:
+  - delay: "00:00:10"
+  - action: shell_command.reload_dashboard
+mode: single

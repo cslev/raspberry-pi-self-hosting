@@ -1,4 +1,5 @@
-# Part 8 — Home Assistant (start the screen listener at boot)
+# Part 8 — Home Assistant (screen listener at boot, daily desktop restart for the kiosk)
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-8/
-# On the Pi: the pi user's crontab (crontab -e as pi)
-@reboot bash /mnt/storage/docker/homeassistant/control_host/read_named_pipe.sh /mnt/storage/docker/homeassistant/control_host
+# On the Pi: append to /etc/crontab (note the user column: pi / root)
+@reboot pi bash /mnt/storage/docker/homeassistant/control_host/read_named_pipe.sh /mnt/storage/docker/homeassistant/control_host
+5 5 * * * root systemctl restart lightdm
