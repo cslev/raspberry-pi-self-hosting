@@ -3,7 +3,8 @@
 import requests
 
 # Replace with your Gotify server URL and app token
-gotify_url = "https://[YOUR_GOTIFY_DOMAIN]/message?token=[YOUR_APP_TOKEN]"
+gotify_url = "https://[YOUR_GOTIFY_DOMAIN]/message"
+app_token = "[YOUR_APP_TOKEN]"
 
 payload = {
     "title": "Machine learning",
@@ -11,7 +12,7 @@ payload = {
     "priority": 5
 }
 
-response = requests.post(gotify_url, json=payload)
+response = requests.post(gotify_url, headers={"X-Gotify-Key": app_token}, json=payload)
 
 if response.status_code == 200:
     print("Notification sent successfully!")
