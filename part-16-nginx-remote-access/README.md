@@ -45,7 +45,7 @@ Replaces the Cloudflare Tunnel from Part 4 with direct remote access: router por
 
 ## Changes to earlier parts
 - [Part 4](../part-04-cloudflare-tunnel-ssh/): the Cloudflare Tunnel is no longer needed for remote access; the domain's DNS goes back to Namecheap.
-- [Part 12](../part-12-keycloak/): behind NGINX, Keycloak needs only the four environment variables listed under "NGINX instead of Cloudflare Tunnel" in Part 12's README, and Part 12's [`nginx/conf.d/keycloak.conf`](../part-12-keycloak/nginx/conf.d/keycloak.conf) as its vhost.
+- [Part 12](../part-12-keycloak/): the compose file works behind NGINX as it is. Use Part 12's [`nginx/conf.d/keycloak.conf`](../part-12-keycloak/nginx/conf.d/keycloak.conf) as its vhost.
 
 ## Changed by later parts
 Already merged into the files here, each marked with a `# Part N` comment:

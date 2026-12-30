@@ -2,30 +2,28 @@
 # Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-12/
 # On the Pi: deployed as a Portainer stack; data in /mnt/storage/docker/keycloak/h2
 #
-# This is the final (production) state from the post: bootstrap admin removed,
-# h2 volume mounted, command switched to `start`. For the very first deploy,
-# see the README: uncomment the bootstrap admin, comment out the volume and
-# use `start-dev`.
+# This is the final state from the post: bootstrap admin removed, h2 volume
+# mounted. For the very first deploy, uncomment the bootstrap admin and
+# comment out the volume (see the README).
 services:
   keycloak:
-    image: quay.io/keycloak/keycloak:26.0.7
+    image: quay.io/keycloak/keycloak:26.8.4
     container_name: keycloak
-    # Part 16 — behind NGINX instead of a Cloudflare Tunnel, keep only KC_HEALTH_ENABLED,
-    # KC_HTTP_ENABLED, KC_HOSTNAME and KC_HOSTNAME_ADMIN
+    restart: always
     environment:
+      # only for the first login
       # KC_BOOTSTRAP_ADMIN_USERNAME: keycloak_admin
-      # KC_BOOTSTRAP_ADMIN_PASSWORD: keycloak_secret
-      KC_PROXY_ADDRESS_FORWARDING: true
-      KC_HEALTH_ENABLED: true
-      KC_PROXY: edge
-      KC_HTTP_ENABLED: true
-      KC_HOSTNAME_STRICT_BACKCHANNEL: false
+      # KC_BOOTSTRAP_ADMIN_PASSWORD: CHANGE_ME
+      # built-in database; keep the credentials it was created with
+      KC_DB: dev-file
+      KC_DB_USERNAME: sa
+      KC_DB_PASSWORD: password
+      # we are behind a reverse proxy
+      KC_PROXY_HEADERS: xforwarded
+      KC_HTTP_ENABLED: "true"
+      KC_HEALTH_ENABLED: "true"
       KC_HOSTNAME: https://sso.yourdomain.tld
       KC_HOSTNAME_ADMIN: https://sso.yourdomain.tld
-      KC_HOSTNAME_STRICT_HTTPS: true
-    # ports:
-    #   - "8080:8080"
-    #   - "9000:9000" # Management port for health/metrics endpoints
     volumes:
       - /mnt/storage/docker/keycloak/h2:/opt/keycloak/data/h2
     command: start

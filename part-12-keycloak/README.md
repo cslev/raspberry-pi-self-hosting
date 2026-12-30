@@ -5,13 +5,13 @@
 > Blog post: [Part 12 — How I Run My Entire Digital Life on a Raspberry Pi: Unify and Elevate your Authentication with Keycloak](https://cslev.vip/blog/raspberry-pi-self-hosting-part-12/)
 
 ## What this sets up
-Keycloak (pinned to 26.0.7) as the identity provider for the whole stack, using its built-in H2 database. A single `pi5` realm holds your users, and Grafana and Portainer are registered as OpenID Connect clients so you log in to both with the same Keycloak account. An optional NGINX server block puts the brute-force-prone `/realms/` endpoints behind a rate limit.
+Keycloak (pinned to 26.8.4) as the identity provider for the whole stack, using its built-in H2 database. A single `pi5` realm holds your users, and Grafana and Portainer are registered as OpenID Connect clients so you log in to both with the same Keycloak account. An optional NGINX server block puts the brute-force-prone `/realms/` endpoints behind a rate limit.
 
 ## Files
 | File | Goes to (on the Pi) | Notes |
 | --- | --- | --- |
-| [`docker-compose.yml`](docker-compose.yml) | Portainer stack `keycloak` | Final production state (bootstrap admin removed, volume on, `command: start`) |
-| [`nginx/conf.d/keycloak.conf`](nginx/conf.d/keycloak.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/keycloak.conf` | Only if you use the NGINX reverse proxy from Part 16. Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too). |
+| [`docker-compose.yml`](docker-compose.yml) | Portainer stack `keycloak` | Final state (bootstrap admin removed, volume on) |
+| [`nginx/conf.d/keycloak.conf`](nginx/conf.d/keycloak.conf) | `/mnt/storage/docker/nginx/config/nginx/conf.d/keycloak.conf` | Only if you use the NGINX reverse proxy from Part 16. Includes Part 16's `bot-defense.inc` and `bot-defense-php.inc` (copy them and the two maps in its `nginx.conf` too), and relies on its `proxy.conf` to overwrite `X-Forwarded-For`. |
 
 ## Prerequisites
 - [Part 2](../part-02-docker-portainer/): Docker, Portainer and the external `pi_docker_network`.
@@ -21,38 +21,37 @@ Keycloak (pinned to 26.0.7) as the identity provider for the whole stack, using 
 
 ## Configure
 1. Replace `sso.yourdomain.tld` in the compose file (keep the `https://` prefix).
-2. **First deploy** (bootstrap): in the compose file, uncomment `KC_BOOTSTRAP_ADMIN_USERNAME` / `KC_BOOTSTRAP_ADMIN_PASSWORD`, comment out the `volumes:` block and set `command: start-dev`. Deploy the stack. Keycloak cannot initialise into an empty mounted directory, so it must create its H2 files first.
+2. **First deploy**: uncomment `KC_BOOTSTRAP_ADMIN_USERNAME` / `KC_BOOTSTRAP_ADMIN_PASSWORD` (set your own password) and comment out the `volumes:` block. Deploy the stack. Keycloak doesn't run as root, so it can't create its database in an empty directory owned by root.
 3. Copy the H2 database out and make it writable:
    ```console
-   $ mkdir -p /mnt/storage/docker/keycloak && cd /mnt/storage/docker/keycloak
+   $ sudo docker stop keycloak
+   $ sudo mkdir -p /mnt/storage/docker/keycloak && cd /mnt/storage/docker/keycloak
    $ sudo docker cp keycloak:/opt/keycloak/data/h2 ./
-   $ sudo chmod 775 -R h2/
+   $ sudo chmod -R 775 h2/
    ```
 4. Uncomment the volume lines and update the stack.
-5. Add a public hostname in the Cloudflare tunnel pointing to `http://172.30.1.30:8080` (or drop `keycloak.conf` into NGINX's `conf.d` and reload).
-6. In the admin console: create the `pi5` realm and a user in it (set a non-temporary password).
-7. Switch to production: in the **master** realm create a permanent `admin` user and give it the `admin` and/or `realm-admin` roles from the `realm-management` client. Delete the bootstrap account, comment the two `KC_BOOTSTRAP_ADMIN_*` lines out again, set `command: start` and redeploy. You now have the file exactly as it is in this repo.
-8. Test the realm user at `https://sso.yourdomain.tld/admin/pi5/console/`.
-9. Register Grafana as a client (OpenID Connect, Client authentication ON, Standard flow ON, valid redirect URI `https://grafana.yourdomain.tld/login/generic_oauth`, with an underscore). Copy the client secret and add the Grafana env vars below.
-10. Register Portainer as a client (Client authentication ON, only Standard flow, redirect URI `https://portainer.yourdomain.tld/*`). In Portainer go to **Settings > Authentication > OAuth > Custom** and set:
+5. Add a Published application route in the Cloudflare tunnel pointing to `http://172.30.1.30:8080` (or drop `keycloak.conf` into NGINX's `conf.d`, put your domain in its `server_name` and `Content-Security-Policy` lines, and reload).
+6. In the admin console: create the `pi5` realm (**Manage realms > Create realm**) and a user in it (set a non-temporary password and an email address).
+7. In the **master** realm, create a permanent `admin` user, and give it the `admin` realm role (**Role mapping > Assign role > Realm roles**). Add **Configure OTP** to its required user actions for two-factor login. Once you can log in with it, delete the bootstrap account, comment the two `KC_BOOTSTRAP_ADMIN_*` lines out again, and redeploy. You now have the file exactly as it is in this repo.
+8. In both realms, turn on **Realm settings > Security defenses > Brute force detection > Lockout temporarily**.
+9. Test the realm user at `https://sso.yourdomain.tld/realms/pi5/account/`.
+10. Register Grafana as a client (OpenID Connect, Client authentication ON, only Standard flow, valid redirect URI `https://grafana.yourdomain.tld/login/generic_oauth`, with an underscore). Copy the client secret and add the Grafana env vars below.
+11. Register Portainer as a client (Client authentication ON, only Standard flow, redirect URI `https://portainer.yourdomain.tld`, without a trailing slash). In Portainer go to **Settings > Authentication > OAuth > Custom** and set:
     - Authorization URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/auth`
     - Access Token URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/token`
     - Resource URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/userinfo`
     - Redirect URL: `https://portainer.yourdomain.tld`
     - Logout URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/logout?client_id=portainer&post_logout_redirect_uri=https%3A%2F%2Fportainer.yourdomain.tld`
-    - User Identifier: `email`, Scopes: `openid` (optionally `profile email`)
+    - User Identifier: `email`, Scopes: `openid profile email`
     - Enable **Automatic user provisioning**. After the first OAuth login, log in with internal auth as admin and promote the new user to administrator.
 
-### NGINX instead of Cloudflare Tunnel
-Behind NGINX, the post says only these variables are needed (the proxy-related ones are obsolete):
-```yaml
-environment:
-  KC_HEALTH_ENABLED: true
-  KC_HTTP_ENABLED: true
-  KC_HOSTNAME: https://sso.yourdomain.tld
-  KC_HOSTNAME_ADMIN: https://sso.yourdomain.tld
-```
-In `keycloak.conf`, replace `yourdomain.tld` in the `Content-Security-Policy` headers with your own domain.
+## Upgrade
+The version is pinned, so you have to raise it yourself. Watch the [Keycloak releases](https://github.com/keycloak/keycloak/releases) for security fixes, and make a backup every time:
+1. Stop the stack in Portainer.
+2. `cd /mnt/storage/docker/keycloak && sudo cp -a h2 h2-backup-<old-version>`
+3. Change the image tag, deploy, and follow `sudo docker logs -f keycloak`. Don't restart it while it converts the database.
+
+To go back, restore the backup and the old version together. If the log says `Wrong user name or password`, `KC_DB_USERNAME` / `KC_DB_PASSWORD` don't match the ones the database was created with. Databases created before 26.2 use `sa` / `password`, as in the compose file.
 
 ## Changes to earlier parts
 _Already merged into the earlier part's files, each marked with a `# Part N` comment (where the change is optional, it is left commented out). The snippets below show what the post asks for._
@@ -74,4 +73,4 @@ _Already merged into the earlier part's files, each marked with a `# Part N` com
 - GF_AUTH_DISABLE_LOGIN_FORM=true
 ```
 
-**[Part 2](../part-02-docker-portainer/) Portainer**: no file changes; OAuth is configured in the Portainer UI (step 10). Portainer also needs a public hostname in the Cloudflare tunnel.
+**[Part 2](../part-02-docker-portainer/) Portainer**: no file changes; OAuth is configured in the Portainer UI (step 11). Portainer also needs a hostname in the Cloudflare tunnel or in NGINX.
