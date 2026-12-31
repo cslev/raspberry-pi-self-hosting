@@ -5,7 +5,7 @@
 > Blog post: [Part 12 — How I Run My Entire Digital Life on a Raspberry Pi: Unify and Elevate your Authentication with Keycloak](https://cslev.vip/blog/raspberry-pi-self-hosting-part-12/)
 
 ## What this sets up
-Keycloak (pinned to 26.8.4) as the identity provider for the whole stack, using its built-in H2 database. A single `pi5` realm holds your users, and Grafana and Portainer are registered as OpenID Connect clients so you log in to both with the same Keycloak account. An optional NGINX server block puts the brute-force-prone `/realms/` endpoints behind a rate limit.
+Keycloak (pinned to 26.8.4) as the identity provider for the whole stack, using its built-in H2 database. A single `pi5` realm holds your users, and Grafana, Portainer and Nextcloud are registered as OpenID Connect clients so you log in to all of them with the same Keycloak account. An optional NGINX server block puts the brute-force-prone `/realms/` endpoints behind a rate limit.
 
 ## Files
 | File | Goes to (on the Pi) | Notes |
@@ -18,6 +18,7 @@ Keycloak (pinned to 26.8.4) as the identity provider for the whole stack, using 
 - [Part 3](../part-03-pihole-dnscrypt/): Pi-hole at `172.30.1.3` (used as the container's DNS).
 - [Part 4](../part-04-cloudflare-tunnel-ssh/): Cloudflare Tunnel for remote access, or [Part 16](../part-16-nginx-remote-access/) if you use NGINX instead (`ssl.conf`, `proxy.conf` and the `mylimit` zone come from there).
 - [Part 10](../part-10-monitoring-grafana-prometheus/): Grafana, the first client wired to Keycloak.
+- [Part 6](../part-06-nextcloud/): Nextcloud, only if you want to log in to it with Keycloak (step 12).
 
 ## Configure
 1. Replace `sso.yourdomain.tld` in the compose file (keep the `https://` prefix).
@@ -44,6 +45,24 @@ Keycloak (pinned to 26.8.4) as the identity provider for the whole stack, using 
     - Logout URL: `https://sso.yourdomain.tld/realms/pi5/protocol/openid-connect/logout?client_id=portainer&post_logout_redirect_uri=https%3A%2F%2Fportainer.yourdomain.tld`
     - User Identifier: `email`, Scopes: `openid profile email`
     - Enable **Automatic user provisioning**. After the first OAuth login, log in with internal auth as admin and promote the new user to administrator.
+12. Connect Nextcloud, keeping your existing account and files. Your Keycloak username must be exactly the same as your Nextcloud username.
+    - Back up the database and `config.php` first (commands in the post).
+    - Register the client `nextcloud` in Keycloak (Client authentication ON, only Standard flow, valid redirect URI `https://cloud.yourdomain.tld/apps/user_oidc/code`, valid post logout redirect URI `https://cloud.yourdomain.tld/*`).
+    - Install the app, and make sure that a wrong setting can't create a new, empty account:
+      ```console
+      $ sudo docker exec -u www-data nextcloud php occ app:install user_oidc
+      $ sudo docker exec -u www-data nextcloud php occ config:system:set user_oidc disable_account_creation --type=boolean --value=true
+      ```
+    - In Nextcloud, go to **Administration settings > OpenID Connect** and add a provider:
+      - Identifier: `Keycloak`, Client ID: `nextcloud`, and the client secret
+      - Discovery endpoint: `https://sso.yourdomain.tld/realms/pi5/.well-known/openid-configuration`
+      - Scope: `openid email profile`, User ID mapping: `preferred_username`
+      - **Use unique user ID: off**; prefix, group provisioning and Bearer token check: off
+    - Test it in a private window. Once it works, you can skip Nextcloud's own login page:
+      ```console
+      $ sudo docker exec -u www-data nextcloud php occ config:app:set --type=string --value=0 user_oidc allow_multiple_user_backends
+      ```
+    - The password login stays available at `https://cloud.yourdomain.tld/login?direct=1`, and Keycloak's second factor doesn't protect it. Turn on TOTP in Nextcloud too (**Personal settings > Security**).
 
 ## Upgrade
 The version is pinned, so you have to raise it yourself. Watch the [Keycloak releases](https://github.com/keycloak/keycloak/releases) for security fixes, and make a backup every time:
@@ -74,3 +93,5 @@ _Already merged into the earlier part's files, each marked with a `# Part N` com
 ```
 
 **[Part 2](../part-02-docker-portainer/) Portainer**: no file changes; OAuth is configured in the Portainer UI (step 11). Portainer also needs a hostname in the Cloudflare tunnel or in NGINX.
+
+**[Part 6](../part-06-nextcloud/) Nextcloud**: no file changes; the login is configured with `occ` and in the Nextcloud UI (step 12).

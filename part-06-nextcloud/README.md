@@ -42,7 +42,7 @@ A private Nextcloud instance backed by MariaDB and Redis (Redis handles both cac
    - `config:system:set overwrite.cli.url --value="https://cloud.yourdomain.tld"`
    - `config:system:set default_phone_region --value="SG"`
    - `maintenance:repair --include-expensive`, `db:add-missing-indices` when the setup checks ask for them
-   - `config:system:set allow_local_remote_servers --type=boolean --value=true` only if an OIDC provider on the same LAN ([Part 12](../part-12-keycloak/)) fails at the token endpoint
+   - `config:system:set allow_local_remote_servers --type=boolean --value=true` only if the Keycloak login ([Part 12](../part-12-keycloak/), step 12) fails at the token endpoint
 9. Thumbnails: install Preview Generator (`occ app:install previewgenerator`), set the sizes before the first run (`preview_max_x`/`preview_max_y` 2048, `squareSizes` "64 256", `widthSizes` "256 1024", `heightSizes` "256"), then run once:
    `docker exec -u www-data nextcloud nice -n 19 php occ preview:generate-all -vvv`.
    After that, the app's built-in background job (driven by `cron.php`) handles new files.
