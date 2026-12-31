@@ -1,0 +1,16 @@
+# Part 16 — log rotation for the NGINX container
+# Blog post: https://cslev.vip/blog/raspberry-pi-self-hosting-part-16/
+# On the Pi: /etc/logrotate.d/nginx-docker
+/mnt/storage/docker/nginx/log/*.log {
+    weekly
+    maxsize 100M
+    rotate 8
+    missingok
+    notifempty
+    compress
+    delaycompress
+    sharedscripts
+    postrotate
+        docker exec nginx nginx -s reopen > /dev/null 2>&1 || true
+    endscript
+}
