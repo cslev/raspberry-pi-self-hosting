@@ -3,7 +3,7 @@
 # On the Pi: deployed as a Portainer stack; data in /mnt/storage/docker/outline/
 services:
   postgres:
-    image: postgres:15
+    image: postgres:18
     restart: unless-stopped
     hostname: postgres
     container_name: postgres
@@ -12,7 +12,7 @@ services:
       POSTGRES_PASSWORD: $PGPASS
       POSTGRES_DB: outline
     volumes:
-      - '/mnt/storage/docker/outline/pgdata:/var/lib/postgresql/data'
+      - '/mnt/storage/docker/outline/postgres:/var/lib/postgresql'
       - '/etc/timezone:/etc/timezone:ro'
     dns: 172.30.1.3
     networks:
@@ -32,12 +32,12 @@ services:
       UTILS_SECRET: $UTILS_SECRET
       DATABASE_URL: "postgres://outline:$PGPASS@postgres:5432/outline"
       PGSSLMODE: "disable"
-      REDIS_URL: "redis://:$REDIS_PASS@<REDIS_IP>:6379/1"  # Use /1 for Outline as /0 is used for our default nextcloud
+      REDIS_URL: "redis://:$REDIS_PASS@172.30.1.12:6379/1"  # /0 belongs to Nextcloud
       URL: "https://outline.yourdomain.tld"
       FORCE_HTTPS: "true"
       PORT: "3000"
       FILE_STORAGE: "local"
-      FILE_STORAGE_UPLOAD_MAX_SIZE: "1073741824" # 1GB
+      FILE_STORAGE_UPLOAD_MAX_SIZE: "100000000" # ~100 MB
       # OIDC / SSO config
       OIDC_CLIENT_ID: $OIDC_ID
       OIDC_CLIENT_SECRET: $OIDC_CLIENT_SECRET
@@ -48,7 +48,6 @@ services:
       OIDC_USERNAME_CLAIM: "preferred_username"
       OIDC_DISPLAY_NAME: "SSO"
       OIDC_SCOPES: "openid email profile"
-
     volumes:
       - '/mnt/storage/docker/outline/data:/var/lib/outline/data'
       - '/etc/localtime:/etc/localtime:ro'
