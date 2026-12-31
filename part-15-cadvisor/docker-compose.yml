@@ -3,12 +3,17 @@
 # On the Pi: deployed as a Portainer stack
 services:
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:latest
+    image: ghcr.io/google/cadvisor:latest
     container_name: cadvisor
     privileged: true
     restart: unless-stopped
-    ports:
-      - "8080:8080"
+    command:
+      # Default is 1s; Prometheus only scrapes every 30s
+      - "--housekeeping_interval=30s"
+      # Skip system services, node-exporter covers the host
+      - "--docker_only=true"
+#    ports:
+#      - "8080:8080"   # Web UI and metrics (no login!)
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
