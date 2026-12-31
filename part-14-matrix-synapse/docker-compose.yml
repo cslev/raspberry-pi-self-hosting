@@ -7,14 +7,13 @@ services:
     container_name: synapse
     restart: always
 #    ports:
-#      - "8008:8008"   # Client-server API (HTTP)
-#      - "8448:8448"   # Federation (HTTPS)
+#      - "8008:8008"   # Client and federation API (HTTP)
     volumes:
       - /mnt/storage/docker/matrix:/data
     environment:
       - SYNAPSE_SERVER_NAME=<your-matrix-domain>
       - SYNAPSE_REPORT_STATS=yes
-    # UPDATE in the post: use dnscrypt-proxy (172.30.1.4) instead of Pi-hole
+    # Use dnscrypt-proxy (172.30.1.4) instead of Pi-hole
     # (172.30.1.3), so Matrix's flood of DNS queries doesn't hit Pi-hole's rate limit.
     dns: 172.30.1.4
     networks:

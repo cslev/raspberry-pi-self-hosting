@@ -5,26 +5,20 @@
 # Merge these sections into the homeserver.yaml created by the `generate` step.
 # Do not replace the generated file: it also holds keys, database and log settings.
 
-# Check these two lines exist: server_name is the bare domain,
-# public_baseurl includes https://
+# server_name is already in the generated file (bare domain); public_baseurl
+# includes https://. serve_server_wellknown makes Synapse serve
+# /.well-known/matrix/server itself, telling other servers to use port 443.
 server_name: "<your-matrix-domain>"
 public_baseurl: "https://<your-matrix-domain>/"
+serve_server_wellknown: true
 
-# Federation: duplicate the 8008 listener on 8448. TLS is off on both because
-# Cloudflare terminates TLS.
+# Already in the generated file: check that 8008 serves both client and
+# federation. TLS is off because Cloudflare terminates it.
 listeners:
   - port: 8008
     tls: false
     type: http
     x_forwarded: true
-    resources:
-      - names: [client, federation]
-        compress: false
-  - port: 8448
-    tls: false
-    type: http
-    x_forwarded: true
-    bind_addresses: ['0.0.0.0']
     resources:
       - names: [client, federation]
         compress: false
